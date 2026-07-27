@@ -50,3 +50,6 @@ venv/
 # Runtime databases (created at runtime)
 *.db
 *.sqlite
+
+# Runtime permission state (auto-created by PermissionGate)
+os_control/permissions.yaml
