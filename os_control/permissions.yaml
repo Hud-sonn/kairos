@@ -1,0 +1,10 @@
+always_allow: []
+always_deny: []
+safe_actions:
+- window.list
+- clipboard.read
+- screen.read.call_detect
+- window.get_active
+- screen.read
+- screen.read.active
+- system.exec

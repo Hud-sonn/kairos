@@ -41,6 +41,8 @@ from memory.injector import MemoryInjector
 from memory.session import SessionMemory
 from memory.persistent import PersistentMemory
 from memory.obsidian import ObsidianWriter
+from os_control.context_provider import ScreenContextProvider
+from os_control.action_parser import OSActionParser
 
 logger = logging.getLogger(__name__)
 
@@ -156,6 +158,15 @@ class VoicePipeline:
             ),
         )
         self._enable_context_injection = bool(mem_cfg.get("enable_context_injection", True))
+
+        # ── OS Control ─────────────────────────────────────────────────
+        os_cfg = cfg.get("os_control", {})
+        self._enable_os_control = bool(os_cfg.get("enable", True))
+        self._enable_screen_context = bool(os_cfg.get("screen_context", True))
+        self._screen_context_provider = ScreenContextProvider(
+            max_windows=int(os_cfg.get("max_context_windows", 10)),
+        )
+        self._os_action_parser = OSActionParser()
 
         # ── Threading ─────────────────────────────────────────────────
         self._audio_queue: deque[np.ndarray] = deque()
@@ -429,24 +440,66 @@ class VoicePipeline:
     # ── Brain call ────────────────────────────────────────────────────
 
     def _call_brain(self, transcript: str) -> str | None:
-        """Route transcript through the reasoning model with memory context."""
+        """Route transcript through the reasoning model with memory + screen context."""
         try:
+            system = self.system_prompt
+
+            # Append OS capabilities to system prompt
+            if self._enable_os_control:
+                system += (
+                    "\n\nYou can control the desktop using these commands inside your response:"
+                    "\n[CLICK x y] — click at coordinates"
+                    "\n[RIGHTCLICK x y] — right-click"
+                    "\n[DOUBLECLICK x y] — double-click"
+                    "\n[TYPE text] — type text"
+                    "\n[KEY key1+key2] — press key combo (e.g., KEY Ctrl+C)"
+                    "\n[SCROLL n] — scroll (positive=down, negative=up)"
+                    "\n[MOVE x y] — move mouse"
+                    "\n[FOCUS title] — focus window by title"
+                    "\n[CLOSE] — close active window"
+                    "\n[WINSIZE w h] — resize active window"
+                )
+
+            # Inject screen context
+            if self._enable_os_control and self._enable_screen_context:
+                try:
+                    screen_ctx = self._screen_context_provider.get_context(
+                        capture_screen=False,
+                    )
+                    if screen_ctx:
+                        system += f"\n\n{screen_ctx}"
+                except Exception as exc:
+                    logger.debug("Screen context unavailable: %s", exc)
+
             if self._enable_context_injection:
                 messages = self.memory.build_messages(
                     user_input=transcript,
-                    system_prompt=self.system_prompt,
+                    system_prompt=system,
                 )
             else:
                 messages = [
-                    {"role": "system", "content": self.system_prompt},
+                    {"role": "system", "content": system},
                     {"role": "user", "content": transcript},
                 ]
+
             response = self.brain.chat(messages)
+
             if response:
+                # Parse and execute OS commands in the response
+                if self._enable_os_control:
+                    clean, results = self._os_action_parser.parse_and_execute(
+                        response, context=transcript,
+                    )
+                    executed = [r for r in results if r["success"]]
+                    if executed:
+                        logger.info("Executed %d OS actions", len(executed))
+                    response = clean
+
                 self.memory.record_interaction(
                     transcript=transcript,
                     response=response,
                 )
+
             return response
         except Exception as exc:
             logger.error("Brain call failed: %s", exc)

@@ -73,6 +73,15 @@ audio:
   # Frame size for VAD processing
   frame_size: 512
 
+# --- OS Control (Phase 3+ integration) ---
+os_control:
+  # Enable OS control (desktop commands via brain)
+  enable: true
+  # Inject screen context (active window, window list) into brain prompts
+  screen_context: true
+  # Max windows to include in screen context
+  max_context_windows: 10
+
 # --- Memory (Phase 4) ---
 memory:
   # Session memory: max messages kept in context
