@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Kairos | Memory Layer</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;700&amp;family=JetBrains+Mono:wght@400;500&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@100..900&amp;family=Space+Grotesk:wght@100..900&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .glass-panel {
+            background: rgba(19, 17, 23, 0.6);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(232, 224, 213, 0.15);
+        }
+        .glow-amber {
+            box-shadow: 0 0 40px rgba(224, 188, 115, 0.1);
+        }
+        .speaking-accent-border {
+            border: 2px solid #e0bc73;
+        }
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+        .scrollbar-hide {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        @keyframes pulse-soft {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+        .animate-pulse-soft {
+            animation: pulse-soft 3s infinite ease-in-out;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "secondary-fixed": "#ffdea0",
+                      "on-tertiary-fixed-variant": "#4b463e",
+                      "tertiary-fixed": "#e9e1d6",
+                      "on-secondary-container": "#d7b46c",
+                      "surface-container": "#211f23",
+                      "on-secondary": "#402d00",
+                      "primary": "#e5c276",
+                      "tertiary-fixed-dim": "#cdc5bb",
+                      "surface-tint": "#e5c276",
+                      "on-surface-variant": "#d0c5b4",
+                      "on-error": "#690005",
+                      "on-background": "#e6e1e6",
+                      "surface-container-low": "#1c1b1f",
+                      "surface-container-lowest": "#0f0e11",
+                      "tertiary-container": "#ada69c",
+                      "error": "#ffb4ab",
+                      "on-tertiary-container": "#403c34",
+                      "on-primary-container": "#4e3900",
+                      "background": "#141316",
+                      "on-secondary-fixed": "#261a00",
+                      "surface-variant": "#363438",
+                      "outline": "#999080",
+                      "surface": "#141316",
+                      "error-container": "#93000a",
+                      "surface-container-high": "#2b292d",
+                      "on-tertiary": "#343029",
+                      "inverse-surface": "#e6e1e6",
+                      "surface-dim": "#141316",
+                      "on-tertiary-fixed": "#1e1b15",
+                      "on-secondary-fixed-variant": "#5b4303",
+                      "surface-bright": "#3a383c",
+                      "secondary": "#e6c278",
+                      "on-primary-fixed": "#251a00",
+                      "tertiary": "#cdc5bb",
+                      "on-surface": "#e6e1e6",
+                      "primary-container": "#c4a35a",
+                      "inverse-on-surface": "#323033",
+                      "surface-container-highest": "#363438",
+                      "inverse-primary": "#755b18",
+                      "secondary-container": "#5e4505",
+                      "outline-variant": "#4d4639",
+                      "on-primary-fixed-variant": "#5b4300",
+                      "secondary-fixed-dim": "#e6c278",
+                      "primary-fixed-dim": "#e5c276",
+                      "primary-fixed": "#ffdf9c",
+                      "on-error-container": "#ffdad6",
+                      "on-primary": "#3f2e00"
+              },
+              "borderRadius": {
+                      "DEFAULT": "1rem",
+                      "lg": "2rem",
+                      "xl": "3rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "lg": "24px",
+                      "xl": "40px",
+                      "panel-width": "380px",
+                      "xs": "4px",
+                      "md": "16px",
+                      "unit": "4px",
+                      "dock-height": "64px",
+                      "sm": "8px"
+              },
+              "fontFamily": {
+                      "headline-md": ["Space Grotesk"],
+                      "display-lg": ["Space Grotesk"],
+                      "label-sm": ["JetBrains Mono"],
+                      "label-md": ["JetBrains Mono"],
+                      "body-sm": ["Space Grotesk"],
+                      "body-lg": ["Space Grotesk"]
+              },
+              "fontSize": {
+                      "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "500"}],
+                      "display-lg": ["48px", {"lineHeight": "52px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                      "label-sm": ["11px", {"lineHeight": "14px", "letterSpacing": "0.03em", "fontWeight": "400"}],
+                      "label-md": ["13px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                      "body-sm": ["15px", {"lineHeight": "22px", "fontWeight": "400"}],
+                      "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}]
+              }
+            },
+          },
+        }
+      </script>
+</head>
+<body class="bg-background text-on-surface font-body-lg selection:bg-primary/30 overflow-hidden h-screen flex flex-col">
+<!-- TopNavBar (Shared Component) -->
+<header class="fixed top-0 w-full flex justify-between items-center px-lg py-md z-50 bg-surface/60 backdrop-blur-xl border-b border-on-surface-variant/15 opacity-0 hover:opacity-100 transition-opacity duration-300">
+<div class="flex items-center gap-md">
+<span class="font-headline-md text-headline-md font-bold text-primary tracking-tight">Kairos</span>
+<nav class="hidden md:flex items-center gap-lg ml-xl">
+<a class="font-label-md text-label-md text-primary font-bold transition-transform scale-98 active:scale-95" href="#">Memory</a>
+<a class="font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors duration-200 transition-transform scale-98 active:scale-95" href="#">Settings</a>
+<a class="font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors duration-200 transition-transform scale-98 active:scale-95" href="#">Help</a>
+</nav>
+</div>
+<div class="flex items-center gap-md">
+<button class="material-symbols-outlined text-on-surface-variant hover:text-primary transition-colors transition-transform active:scale-95">notifications</button>
+<button class="material-symbols-outlined text-on-surface-variant hover:text-primary transition-colors transition-transform active:scale-95">account_circle</button>
+</div>
+</header>
+<!-- SideNavBar (Shared Component) -->
+<aside class="fixed left-0 top-0 h-full w-panel-width flex flex-col p-md z-40 bg-surface/60 backdrop-blur-xl border-r border-on-surface-variant/15 -translate-x-full hover:translate-x-0 transition-transform duration-500">
+<div class="flex flex-col gap-xs mb-xl">
+<span class="font-headline-md text-headline-md text-primary">Kairos</span>
+<div class="flex items-center gap-sm">
+<div class="w-2 h-2 rounded-full bg-primary animate-pulse"></div>
+<span class="font-label-md text-label-md text-on-surface-variant">Listening...</span>
+</div>
+</div>
+<nav class="flex flex-col gap-sm flex-1">
+<a class="flex items-center gap-md p-md text-on-surface-variant hover:bg-surface-variant/40 transition-colors scale-98 active:scale-95" href="#">
+<span class="material-symbols-outlined">local_activity</span>
+<span class="font-label-md text-label-md">Home</span>
+</a>
+<a class="flex items-center gap-md p-md bg-secondary-container text-on-secondary-container rounded-lg transition-colors scale-98 active:scale-95" href="#">
+<span class="material-symbols-outlined">hub</span>
+<span class="font-label-md text-label-md">Graphiti</span>
+</a>
+<a class="flex items-center gap-md p-md text-on-surface-variant hover:bg-surface-variant/40 transition-colors scale-98 active:scale-95" href="#">
+<span class="material-symbols-outlined">description</span>
+<span class="font-label-md text-label-md">Obsidian</span>
+</a>
+<a class="flex items-center gap-md p-md text-on-surface-variant hover:bg-surface-variant/40 transition-colors scale-98 active:scale-95" href="#">
+<span class="material-symbols-outlined">forum</span>
+<span class="font-label-md text-label-md">Chat</span>
+</a>
+</nav>
+<div class="pt-md border-t border-on-surface-variant/10">
+<a class="flex items-center gap-md p-md text-on-surface-variant hover:bg-surface-variant/40 transition-colors scale-98 active:scale-95" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span class="font-label-md text-label-md">Settings</span>
+</a>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="flex-1 mt-0 ml-0 flex overflow-hidden relative">
+<!-- Background Animation -->
+
+<!-- Active Store Status -->
+<div class="absolute top-8 right-8 z-30 flex items-center gap-md">
+<div class="glass-panel px-md py-sm rounded-full flex items-center gap-sm">
+<span class="font-label-sm text-label-sm text-primary tracking-widest">ACTIVE STORE:</span>
+<span class="font-label-md text-label-md text-on-surface">MAIN_COGNITION_VAULT</span>
+<div class="w-2 h-2 rounded-full bg-primary-container animate-pulse shadow-[0_0_8px_#c4a35a]"></div>
+</div>
+</div>
+<!-- Three-Pane Interface -->
+<div class="flex-1 grid grid-cols-1 md:grid-cols-3 gap-lg p-xl pt-[80px] h-full">
+<!-- Left Pane: Graphiti (Structured Facts) -->
+<section class="flex flex-col h-full overflow-hidden">
+<div class="flex items-center justify-between mb-md px-sm">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-primary">hub</span>
+<h2 class="font-headline-md text-headline-md text-on-surface">Graphiti</h2>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">42 ENTITIES</span>
+</div>
+<div class="flex-1 overflow-y-auto scrollbar-hide space-y-md pb-xl">
+<!-- Fact Card 1 -->
+<div class="glass-panel p-md rounded-lg group hover:border-primary/40 transition-all duration-300">
+<div class="flex justify-between items-start mb-sm">
+<span class="font-label-sm text-label-sm text-primary-container bg-primary-container/10 px-sm py-xs rounded">ENTITY_BIO</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">2023-10-24 14:22</span>
+</div>
+<p class="font-label-md text-label-md text-on-surface mb-md">User expresses preference for late-night deep work sessions. Optimizing energy spikes.</p>
+<div class="flex flex-wrap gap-xs">
+<span class="px-xs py-[2px] border border-outline-variant/30 rounded font-label-sm text-label-sm text-outline">Circadian</span>
+<span class="px-xs py-[2px] border border-outline-variant/30 rounded font-label-sm text-label-sm text-outline">Productivity</span>
+</div>
+</div>
+<!-- Fact Card 2 -->
+<div class="glass-panel p-md rounded-lg group hover:border-primary/40 transition-all duration-300">
+<div class="flex justify-between items-start mb-sm">
+<span class="font-label-sm text-label-sm text-secondary bg-secondary/10 px-sm py-xs rounded">PROJECT_ALPHA</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">2023-10-24 10:05</span>
+</div>
+<p class="font-label-md text-label-md text-on-surface mb-md">Budget constraints identified for the Q4 marketing initiative. Threshold: $24k.</p>
+<div class="flex flex-wrap gap-xs">
+<span class="px-xs py-[2px] border border-outline-variant/30 rounded font-label-sm text-label-sm text-outline">Finance</span>
+<span class="px-xs py-[2px] border border-outline-variant/30 rounded font-label-sm text-label-sm text-outline">Critical</span>
+</div>
+</div>
+<!-- Fact Card 3 -->
+<div class="glass-panel p-md rounded-lg group hover:border-primary/40 transition-all duration-300">
+<div class="flex justify-between items-start mb-sm">
+<span class="font-label-sm text-label-sm text-tertiary-fixed bg-tertiary-fixed/10 px-sm py-xs rounded">NETWORK_NODE</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">2023-10-23 18:45</span>
+</div>
+<p class="font-label-md text-label-md text-on-surface mb-md">Connected contact 'Sarah Chen' to 'Venture Capital' and 'Sustainability Architecture'.</p>
+</div>
+</div>
+</section>
+<!-- Middle Pane: Obsidian (Markdown Notes) -->
+<section class="flex flex-col h-full overflow-hidden">
+<div class="flex items-center justify-between mb-md px-sm">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-primary">description</span>
+<h2 class="font-headline-md text-headline-md text-on-surface">Obsidian</h2>
+</div>
+<button class="material-symbols-outlined text-on-surface-variant hover:text-primary">open_in_new</button>
+</div>
+<div class="flex-1 glass-panel p-lg rounded-lg overflow-y-auto scrollbar-hide relative">
+<div class="prose prose-invert max-w-none">
+<div class="flex items-center gap-sm mb-lg border-b border-outline-variant/20 pb-md">
+<span class="font-label-sm text-label-sm text-primary uppercase tracking-tighter">Current File:</span>
+<span class="font-label-md text-label-md text-on-surface">system_architecture_brainstorm.md</span>
+</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant space-y-md">
+<h3 class="font-headline-md text-headline-md text-on-surface mt-0"># Cognitive Overlays</h3>
+<p>The core concept of <span class="text-primary underline underline-offset-4">Kairos</span> relies on a persistent memory layer that doesn't just store data, but active context.</p>
+<ul class="list-disc pl-md space-y-sm">
+<li><strong>Graphiti Integration</strong>: Vectorizing everyday conversational inputs.</li>
+<li><strong>Obsidian Sync</strong>: Pulling raw markdown data for long-form synthesis.</li>
+<li><strong>Chat Recall</strong>: Instant availability of previous dialogue branches.</li>
+</ul>
+<div class="p-md bg-surface-container rounded-sm border-l-4 border-primary/50 my-md">
+<p class="font-label-md text-label-md italic mb-0">"The interface should feel like an extension of thought, not a database query tool."</p>
+</div>
+<p>Next steps for implementation include the 4px modular grid refinement and the introduction of <span class="font-label-sm text-label-sm bg-primary/10 text-primary px-xs">Backdrop Blur v2.0</span>.</p>
+</div>
+</div>
+<!-- Floating Edit Action -->
+<button class="absolute bottom-md right-md w-12 h-12 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-lg hover:scale-110 transition-transform">
+<span class="material-symbols-outlined">edit</span>
+</button>
+</div>
+</section>
+<!-- Right Pane: Chat (Conversational Context) -->
+<section class="flex flex-col h-full overflow-hidden">
+<div class="flex items-center justify-between mb-md px-sm">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-primary">forum</span>
+<h2 class="font-headline-md text-headline-md text-on-surface">Chat</h2>
+</div>
+<span class="w-2 h-2 rounded-full bg-error animate-pulse"></span>
+</div>
+<div class="flex-1 flex flex-col gap-md overflow-hidden">
+<div class="flex-1 overflow-y-auto scrollbar-hide space-y-lg pb-xl px-sm">
+<!-- AI Message -->
+<div class="flex flex-col items-start max-w-[85%]">
+<div class="font-label-sm text-label-sm text-on-surface-variant mb-xs ml-sm">KAIROS</div>
+<div class="glass-panel p-md rounded-lg rounded-tl-none glow-amber">
+<p class="font-body-sm text-body-sm text-on-surface">I've analyzed the connection between your Obsidian vault notes and the Graphiti data regarding Project Alpha. There's a budget discrepancy I should point out.</p>
+</div>
+</div>
+<!-- User Message -->
+<div class="flex flex-col items-end self-end max-w-[85%]">
+<div class="font-label-sm text-label-sm text-on-surface-variant mb-xs mr-sm">USER</div>
+<div class="bg-surface-variant/40 border border-outline-variant/30 p-md rounded-lg rounded-tr-none">
+<p class="font-body-sm text-body-sm text-on-surface">Show me the specific markdown block where we discussed the $24k threshold.</p>
+</div>
+</div>
+<!-- AI Message with Visual Highlight -->
+<div class="flex flex-col items-start max-w-[85%]">
+<div class="font-label-sm text-label-sm text-on-surface-variant mb-xs ml-sm">KAIROS</div>
+<div class="glass-panel p-md rounded-lg rounded-tl-none">
+<p class="font-body-sm text-body-sm text-on-surface">Found it. It was recorded yesterday during your sync with Sarah Chen. Updating the Obsidian pane view now...</p>
+</div>
+</div>
+</div>
+<!-- Input Bar (Speaking Bar Style) -->
+<div class="p-md pt-0">
+<div class="glass-panel rounded-full flex items-center p-sm gap-sm speaking-accent-border transition-all duration-300">
+<button class="material-symbols-outlined text-primary ml-sm">mic</button>
+<input class="flex-1 bg-transparent border-none focus:ring-0 font-label-md text-label-md text-on-surface placeholder-on-surface-variant/40" placeholder="Continue conversation..." type="text"/>
+<button class="material-symbols-outlined text-primary-container mr-sm hover:scale-110 transition-transform">send</button>
+</div>
+</div>
+</div>
+</section>
+</div>
+</main>
+<!-- Footer Status Bar -->
+<footer class="h-dock-height flex items-center px-lg bg-surface/30 backdrop-blur-md border-t border-outline-variant/10">
+<div class="flex gap-lg items-center">
+<div class="flex items-center gap-sm">
+<span class="font-label-sm text-label-sm text-on-surface-variant">CPU:</span>
+<span class="font-label-md text-label-md text-primary">12%</span>
+</div>
+<div class="flex items-center gap-sm">
+<span class="font-label-sm text-label-sm text-on-surface-variant">LATENCY:</span>
+<span class="font-label-md text-label-md text-primary">24ms</span>
+</div>
+<div class="flex items-center gap-sm">
+<span class="font-label-sm text-label-sm text-on-surface-variant">SYNC:</span>
+<span class="font-label-md text-label-md text-primary">ENCRYPTED</span>
+</div>
+</div>
+<div class="ml-auto flex items-center gap-md">
+<div class="flex -space-x-2">
+<div class="w-6 h-6 rounded-full border-2 border-background bg-surface-container-high" data-alt="A portrait-style minimalist avatar of a diverse group of tech experts, in a dark moody atmosphere with amber rim lighting, reflecting the Kairos design system." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBXDcKa-pLrOBAFDPb6-04epJMjOFXBAK8FAAO9zATwVe4yTgnQ7j4G2DDaSAB1F0-vcmkIRw-7oa5t-vugnLVnH9fv2GUDbSyHI1aKtXeMKI73YTAhbY2GUn1wtLch1hV9SlL4Lfe4hUkyLcxivIcyswRPAgR8EtGgQ97AI2JefSMpeldXTHul8jU7eDZvos3j38O1LYuY2lFklHmYSnpnfrTfHC6fVvCbPzibWd0MdhfIYdwhCCcl8Fa5b_QqsczDGTGPNyMiLe2l')"></div>
+<div class="w-6 h-6 rounded-full border-2 border-background bg-surface-container-high flex items-center justify-center text-[8px] font-bold">+3</div>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">COLLABORATORS</span>
+</div>
+</footer>
+<script>
+        // Micro-interaction for hover states and subtle animation
+        document.querySelectorAll('.glass-panel').forEach(panel => {
+            panel.addEventListener('mouseenter', () => {
+                panel.style.transition = 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)';
+                panel.style.backgroundColor = 'rgba(19, 17, 23, 0.8)';
+            });
+            panel.addEventListener('mouseleave', () => {
+                panel.style.backgroundColor = 'rgba(19, 17, 23, 0.6)';
+            });
+        });
+
+        // Typing effect simulation for "Active Store"
+        const storeLabel = document.querySelector('.font-label-md.text-on-surface');
+        if (storeLabel) {
+            let flickerInterval = setInterval(() => {
+                storeLabel.style.opacity = Math.random() > 0.95 ? '0.5' : '1';
+            }, 100);
+        }
+    </script>
+</body></html>

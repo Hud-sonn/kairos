@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Kairos OS - Ambient</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "secondary-fixed": "#ffdea0",
+                    "on-tertiary-fixed-variant": "#4b463e",
+                    "tertiary-fixed": "#e9e1d6",
+                    "on-secondary-container": "#d7b46c",
+                    "surface-container": "#211f23",
+                    "on-secondary": "#402d00",
+                    "primary": "#e5c276",
+                    "tertiary-fixed-dim": "#cdc5bb",
+                    "surface-tint": "#e5c276",
+                    "on-surface-variant": "#d0c5b4",
+                    "on-error": "#690005",
+                    "on-background": "#e6e1e6",
+                    "surface-container-low": "#1c1b1f",
+                    "surface-container-lowest": "#0f0e11",
+                    "tertiary-container": "#ada69c",
+                    "error": "#ffb4ab",
+                    "on-tertiary-container": "#403c34",
+                    "on-primary-container": "#4e3900",
+                    "background": "#141316",
+                    "on-secondary-fixed": "#261a00",
+                    "surface-variant": "#363438",
+                    "outline": "#999080",
+                    "surface": "#141316",
+                    "error-container": "#93000a",
+                    "surface-container-high": "#2b292d",
+                    "on-tertiary": "#343029",
+                    "inverse-surface": "#e6e1e6",
+                    "surface-dim": "#141316",
+                    "on-tertiary-fixed": "#1e1b15",
+                    "on-secondary-fixed-variant": "#5b4303",
+                    "surface-bright": "#3a383c",
+                    "secondary": "#e6c278",
+                    "on-primary-fixed": "#251a00",
+                    "tertiary": "#cdc5bb",
+                    "on-surface": "#e6e1e6",
+                    "primary-container": "#c4a35a",
+                    "inverse-on-surface": "#323033",
+                    "surface-container-highest": "#363438",
+                    "inverse-primary": "#755b18",
+                    "secondary-container": "#5e4505",
+                    "outline-variant": "#4d4639",
+                    "on-primary-fixed-variant": "#5b4300",
+                    "secondary-fixed-dim": "#e6c278",
+                    "primary-fixed-dim": "#e5c276",
+                    "primary-fixed": "#ffdf9c",
+                    "on-error-container": "#ffdad6",
+                    "on-primary": "#3f2e00"
+            },
+            "borderRadius": {
+                    "DEFAULT": "1rem",
+                    "lg": "2rem",
+                    "xl": "3rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "lg": "24px",
+                    "xl": "40px",
+                    "panel-width": "380px",
+                    "xs": "4px",
+                    "md": "16px",
+                    "unit": "4px",
+                    "dock-height": "64px",
+                    "sm": "8px"
+            },
+            "fontFamily": {
+                    "headline-md": ["Space Grotesk"],
+                    "display-lg": ["Space Grotesk"],
+                    "label-sm": ["JetBrains Mono"],
+                    "label-md": ["JetBrains Mono"],
+                    "display-lg-mobile": ["Space Grotesk"],
+                    "body-sm": ["Space Grotesk"],
+                    "body-lg": ["Space Grotesk"]
+            },
+            "fontSize": {
+                    "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "500"}],
+                    "display-lg": ["48px", {"lineHeight": "52px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "label-sm": ["11px", {"lineHeight": "14px", "letterSpacing": "0.03em", "fontWeight": "400"}],
+                    "label-md": ["13px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                    "display-lg-mobile": ["32px", {"lineHeight": "36px", "fontWeight": "700"}],
+                    "body-sm": ["15px", {"lineHeight": "22px", "fontWeight": "400"}],
+                    "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body {
+            background-color: #141316;
+            color: #e6e1e6;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        .glass-panel {
+            background: rgba(19, 17, 23, 0.6);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(232, 224, 213, 0.15);
+        }
+
+        .thinking-glow {
+            filter: blur(40px);
+            background: radial-gradient(circle, rgba(118, 229, 219, 0.4) 0%, rgba(118, 229, 219, 0) 70%);
+            animation: pulse 4s infinite ease-in-out;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.4; }
+            50% { transform: scale(1.15); opacity: 0.6; }
+        }
+
+        .blink {
+            animation: blink-step 1s steps(1) infinite;
+        }
+
+        @keyframes blink-step {
+            50% { opacity: 0; }
+        }
+
+        .edge-nav-trigger:hover .edge-nav-content {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .command-input-focus:focus-within {
+            border-color: #c4a35a;
+            box-shadow: 0 0 20px rgba(196, 163, 90, 0.15);
+        }
+
+        .wave-container {
+            position: relative;
+            width: 280px;
+            height: 280px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .wave {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border: 2px solid #76e5db;
+            border-radius: 40% 60% 70% 30% / 40% 50% 60% 50%;
+            animation: morph 8s linear infinite;
+            opacity: 0.3;
+        }
+
+        .wave:nth-child(2) {
+            animation-duration: 6s;
+            border-radius: 60% 40% 30% 70% / 50% 60% 40% 60%;
+            opacity: 0.2;
+        }
+
+        @keyframes morph {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="font-body-lg text-on-surface selection:bg-primary/30">
+<!-- Top Navigation (Hidden, Hover Trigger) -->
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-lg py-md opacity-0 hover:opacity-100 transition-opacity duration-500 bg-surface/40 backdrop-blur-md border-b border-on-surface-variant/15">
+<div class="font-headline-md text-headline-md font-bold text-primary tracking-tight">Kairos</div>
+<nav class="flex gap-lg">
+<a class="font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors" href="#">Memory</a>
+<a class="font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors" href="#">Settings</a>
+<a class="font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors" href="#">Help</a>
+</nav>
+<div class="flex items-center gap-md">
+<span class="material-symbols-outlined text-on-surface-variant cursor-pointer hover:text-primary transition-colors">notifications</span>
+<span class="material-symbols-outlined text-on-surface-variant cursor-pointer hover:text-primary transition-colors">account_circle</span>
+</div>
+</header>
+<!-- Side Navigation (Hidden, Left Edge Trigger) -->
+<aside class="fixed left-0 top-0 h-full w-24 z-40 flex flex-col items-center py-xl group">
+<div class="h-full w-2 absolute left-0 top-0 bg-transparent group-hover:w-24 transition-all duration-500"></div>
+<div class="flex flex-col gap-lg opacity-0 group-hover:opacity-100 transition-opacity duration-500 delay-100 relative z-10">
+<button class="w-12 h-12 flex items-center justify-center rounded-lg hover:bg-surface-variant/40 transition-colors group/icon">
+<span class="material-symbols-outlined text-on-surface-variant group-hover/icon:text-primary">local_activity</span>
+</button>
+<button class="w-12 h-12 flex items-center justify-center rounded-lg bg-secondary-container text-on-secondary-container">
+<span class="material-symbols-outlined">hub</span>
+</button>
+<button class="w-12 h-12 flex items-center justify-center rounded-lg hover:bg-surface-variant/40 transition-colors group/icon">
+<span class="material-symbols-outlined text-on-surface-variant group-hover/icon:text-primary">description</span>
+</button>
+<button class="w-12 h-12 flex items-center justify-center rounded-lg hover:bg-surface-variant/40 transition-colors group/icon">
+<span class="material-symbols-outlined text-on-surface-variant group-hover/icon:text-primary">forum</span>
+</button>
+<div class="mt-auto">
+<button class="w-12 h-12 flex items-center justify-center rounded-lg hover:bg-surface-variant/40 transition-colors group/icon">
+<span class="material-symbols-outlined text-on-surface-variant group-hover/icon:text-primary">settings</span>
+</button>
+</div>
+</div>
+</aside>
+<!-- Main Ambient Canvas -->
+<main class="relative h-screen w-screen flex flex-col items-center justify-center">
+<!-- Background Ambient Shader (Mockup as CSS/HTML) -->
+<div class="absolute inset-0 z-0 overflow-hidden pointer-events-none">
+
+</div>
+<!-- Center Stage: System State Indicator -->
+<div class="relative z-10 flex flex-col items-center gap-xl">
+<div class="thinking-glow absolute w-96 h-96 -translate-y-12"></div>
+<div class="wave-container">
+<div class="wave"></div>
+<div class="wave"></div>
+<div class="relative z-20 flex flex-col items-center">
+<div class="w-24 h-24 rounded-full border-2 border-primary/20 flex items-center justify-center backdrop-blur-xl">
+<div class="w-16 h-16 rounded-full bg-primary/10 border border-primary/40 flex items-center justify-center">
+<span class="material-symbols-outlined text-primary text-4xl animate-pulse">psychology</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Command Input Box -->
+<div class="w-full max-w-xl flex flex-col gap-sm items-center">
+<div class="flex items-center gap-md w-full glass-panel px-lg py-md rounded-full command-input-focus transition-all duration-300">
+<span class="font-label-sm text-label-sm text-primary tracking-widest uppercase opacity-60">COMMAND</span>
+<div class="h-4 w-[1px] bg-outline-variant"></div>
+<input class="bg-transparent border-none focus:ring-0 w-full font-label-md text-label-md text-on-surface placeholder:text-on-surface-variant/40 outline-none" id="cmdInput" placeholder="Type a command or ask anything..." type="text"/>
+<div class="w-2 h-5 bg-primary/80 blink"></div>
+</div>
+<div class="flex gap-md mt-sm">
+<span class="font-label-sm text-label-sm text-on-surface-variant/40 uppercase tracking-tighter">System: Stable</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant/40 uppercase tracking-tighter">•</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant/40 uppercase tracking-tighter">Thinking...</span>
+</div>
+</div>
+</div>
+<!-- Peripheral Information (Bottom Corner) -->
+<div class="fixed bottom-lg right-lg text-right pointer-events-none">
+<div class="font-label-sm text-label-sm text-on-surface-variant/60">09:42 PM</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant/30 uppercase tracking-[0.2em]">Pacific Standard</div>
+</div>
+<!-- Active Context Panel (Floating Right, Hidden by default) -->
+<div class="fixed right-0 top-0 h-full w-panel-width glass-panel translate-x-full transition-transform duration-500 z-50 flex flex-col p-lg" id="sidePanel">
+<div class="flex justify-between items-center mb-xl">
+<h3 class="font-headline-md text-headline-md text-primary">Context</h3>
+<button class="material-symbols-outlined text-on-surface-variant hover:text-on-surface" onclick="togglePanel()">close</button>
+</div>
+<div class="space-y-lg">
+<div class="p-md rounded-lg bg-surface-variant/20 border border-outline-variant/30">
+<div class="font-label-sm text-label-sm text-primary mb-sm">ACTIVE TASK</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Analyzing architectural patterns in Graphiti database...</p>
+</div>
+<div class="space-y-md">
+<div class="font-label-sm text-label-sm text-on-surface-variant/60 uppercase">Recent Entities</div>
+<div class="flex flex-wrap gap-sm">
+<span class="px-md py-xs rounded-full glass-panel font-label-sm text-label-sm text-on-surface border border-primary/20 hover:border-primary transition-colors cursor-pointer">Project Atlas</span>
+<span class="px-md py-xs rounded-full glass-panel font-label-sm text-label-sm text-on-surface border border-primary/20 hover:border-primary transition-colors cursor-pointer">Vector Engine</span>
+<span class="px-md py-xs rounded-full glass-panel font-label-sm text-label-sm text-on-surface border border-primary/20 hover:border-primary transition-colors cursor-pointer">Semantic Layer</span>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Ambient UI Scripts -->
+<script>
+        const input = document.getElementById('cmdInput');
+        const panel = document.getElementById('sidePanel');
+
+        // Simple panel toggle for demonstration
+        function togglePanel() {
+            panel.classList.toggle('translate-x-full');
+        }
+
+        // Focus interaction
+        input.addEventListener('focus', () => {
+            document.querySelector('.wave-container').style.transform = 'scale(0.95)';
+            document.querySelector('.wave-container').style.transition = 'transform 0.5s ease';
+        });
+
+        input.addEventListener('blur', () => {
+            document.querySelector('.wave-container').style.transform = 'scale(1)';
+        });
+
+        // Mock "Command" triggers
+        input.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                if (input.value.toLowerCase().includes('panel')) {
+                    togglePanel();
+                    input.value = '';
+                } else {
+                    // Visual feedback for command entry
+                    input.style.color = '#e0bc73';
+                    setTimeout(() => {
+                        input.style.color = '';
+                        input.value = '';
+                    }, 1000);
+                }
+            }
+        });
+
+        // Atmospheric mouse movement effect
+        document.addEventListener('mousemove', (e) => {
+            const glow = document.querySelector('.thinking-glow');
+            const x = (e.clientX / window.innerWidth - 0.5) * 40;
+            const y = (e.clientY / window.innerHeight - 0.5) * 40;
+            glow.style.transform = `translate(${x}px, ${y - 48}px)`;
+        });
+    </script>
+</body></html>

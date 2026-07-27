@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Kairos OS - System Settings</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "primary-fixed-dim": "#e5c276",
+                    "on-primary-fixed-variant": "#5b4300",
+                    "on-surface": "#e6e1e6",
+                    "secondary-fixed": "#ffdea0",
+                    "surface-container-highest": "#363438",
+                    "surface-bright": "#3a383c",
+                    "on-tertiary-fixed": "#1e1b15",
+                    "on-tertiary-container": "#403c34",
+                    "background": "#141316",
+                    "inverse-surface": "#e6e1e6",
+                    "inverse-on-surface": "#323033",
+                    "secondary-fixed-dim": "#e6c278",
+                    "surface-container-high": "#2b292d",
+                    "surface": "#141316",
+                    "on-surface-variant": "#d0c5b4",
+                    "on-error-container": "#ffdad6",
+                    "surface-tint": "#e5c276",
+                    "error-container": "#93000a",
+                    "secondary-container": "#5e4505",
+                    "on-error": "#690005",
+                    "tertiary-container": "#ada69c",
+                    "surface-variant": "#363438",
+                    "on-tertiary": "#343029",
+                    "on-tertiary-fixed-variant": "#4b463e",
+                    "tertiary-fixed-dim": "#cdc5bb",
+                    "secondary": "#e6c278",
+                    "primary-container": "#c4a35a",
+                    "primary": "#e5c276",
+                    "on-secondary-container": "#d7b46c",
+                    "surface-container-lowest": "#0f0e11",
+                    "outline-variant": "#4d4639",
+                    "on-primary-fixed": "#251a00",
+                    "on-secondary-fixed-variant": "#5b4303",
+                    "tertiary-fixed": "#e9e1d6",
+                    "primary-fixed": "#ffdf9c",
+                    "on-background": "#e6e1e6",
+                    "on-primary": "#3f2e00",
+                    "inverse-primary": "#755b18",
+                    "on-primary-container": "#4e3900",
+                    "surface-dim": "#141316",
+                    "on-secondary": "#402d00",
+                    "tertiary": "#cdc5bb",
+                    "surface-container": "#211f23",
+                    "outline": "#999080",
+                    "error": "#ffb4ab",
+                    "surface-container-low": "#1c1b1f",
+                    "on-secondary-fixed": "#261a00"
+            },
+            "borderRadius": {
+                    "DEFAULT": "1rem",
+                    "lg": "2rem",
+                    "xl": "3rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "panel-width": "380px",
+                    "unit": "4px",
+                    "sm": "8px",
+                    "lg": "24px",
+                    "xs": "4px",
+                    "xl": "40px",
+                    "md": "16px",
+                    "dock-height": "64px"
+            },
+            "fontFamily": {
+                    "headline-md": ["Space Grotesk"],
+                    "display-lg-mobile": ["Space Grotesk"],
+                    "body-lg": ["Space Grotesk"],
+                    "label-sm": ["JetBrains Mono"],
+                    "label-md": ["JetBrains Mono"],
+                    "body-sm": ["Space Grotesk"],
+                    "display-lg": ["Space Grotesk"]
+            },
+            "fontSize": {
+                    "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "500"}],
+                    "display-lg-mobile": ["32px", {"lineHeight": "36px", "fontWeight": "700"}],
+                    "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                    "label-sm": ["11px", {"lineHeight": "14px", "letterSpacing": "0.03em", "fontWeight": "400"}],
+                    "label-md": ["13px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                    "body-sm": ["15px", {"lineHeight": "22px", "fontWeight": "400"}],
+                    "display-lg": ["48px", {"lineHeight": "52px", "letterSpacing": "-0.02em", "fontWeight": "700"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body {
+            background-color: #0f0e11;
+            overflow: hidden;
+            color: #e6e1e6;
+        }
+
+        .glass-panel {
+            background: rgba(19, 17, 23, 0.6);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(232, 224, 213, 0.15);
+        }
+
+        .speaking-glow {
+            box-shadow: 0 0 40px rgba(224, 188, 115, 0.1);
+            border: 1px solid rgba(224, 188, 115, 0.3);
+        }
+
+        .active-state-glow {
+            animation: pulse-glow 2s infinite ease-in-out;
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { border-color: rgba(224, 188, 115, 0.2); box-shadow: 0 0 10px rgba(224, 188, 115, 0.05); }
+            50% { border-color: rgba(224, 188, 115, 0.6); box-shadow: 0 0 25px rgba(224, 188, 115, 0.2); }
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            background: rgba(232, 224, 213, 0.1);
+            height: 2px;
+            border-radius: 2px;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 12px;
+            height: 12px;
+            background: #e0bc73;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(224, 188, 115, 0.4);
+        }
+
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+    </style>
+</head>
+<body class="font-body-sm text-on-surface">
+<!-- Background Layer -->
+<div class="fixed inset-0 z-0">
+
+</div>
+<!-- Top App Bar (Shared Component Anchor) -->
+<header class="fixed top-0 left-0 w-full h-dock-height bg-surface/60 backdrop-blur-md border-b border-on-surface/15 flex justify-between items-center px-lg z-50">
+<div class="font-headline-md text-headline-md text-on-surface uppercase tracking-widest">KAIROS OS</div>
+<div class="flex items-center gap-md">
+<span class="material-symbols-outlined text-on-surface-variant cursor-pointer active:scale-95 transition-colors hover:text-primary">signal_cellular_alt</span>
+<span class="material-symbols-outlined text-on-surface-variant cursor-pointer active:scale-95 transition-colors hover:text-primary">battery_charging_full</span>
+<span class="material-symbols-outlined text-primary font-bold cursor-pointer active:scale-95 transition-colors">settings</span>
+</div>
+</header>
+<!-- Sidebar Navigation (Shared Component Anchor) -->
+<nav class="fixed left-0 top-0 h-screen w-panel-width bg-surface/60 backdrop-blur-xl border-r border-on-surface/15 flex flex-col h-full py-xl px-md space-y-md z-40 mt-dock-height">
+<div class="flex items-center gap-md mb-lg">
+<div class="w-10 h-10 rounded-full bg-primary-container/20 border border-primary/30 flex items-center justify-center">
+<span class="material-symbols-outlined text-primary">account_circle</span>
+</div>
+<div>
+<div class="font-headline-md text-headline-md text-on-surface leading-none">Kairos</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-tighter">Ambient Intelligence</div>
+</div>
+</div>
+<button class="bg-primary text-on-primary w-full py-md rounded-full font-label-md text-label-md flex items-center justify-center gap-sm active:scale-95 transition-transform mb-md">
+<span class="material-symbols-outlined">add</span>
+            New Thread
+        </button>
+<div class="space-y-sm flex-1">
+<div class="flex items-center gap-md text-on-surface-variant hover:bg-surface-variant/30 hover:text-on-surface px-md py-sm rounded-lg transition-all duration-300 cursor-pointer">
+<span class="material-symbols-outlined">grain</span>
+<span class="font-label-md text-label-md">Memory</span>
+</div>
+<div class="flex items-center gap-md text-on-surface-variant hover:bg-surface-variant/30 hover:text-on-surface px-md py-sm rounded-lg transition-all duration-300 cursor-pointer">
+<span class="material-symbols-outlined">database</span>
+<span class="font-label-md text-label-md">Knowledge</span>
+</div>
+<div class="flex items-center gap-md text-on-surface-variant hover:bg-surface-variant/30 hover:text-on-surface px-md py-sm rounded-lg transition-all duration-300 cursor-pointer">
+<span class="material-symbols-outlined">bolt</span>
+<span class="font-label-md text-label-md">Actions</span>
+</div>
+<div class="flex items-center gap-md text-on-surface-variant hover:bg-surface-variant/30 hover:text-on-surface px-md py-sm rounded-lg transition-all duration-300 cursor-pointer">
+<span class="material-symbols-outlined">history</span>
+<span class="font-label-md text-label-md">Logs</span>
+</div>
+</div>
+<div class="pt-xl border-t border-on-surface/10 space-y-sm">
+<div class="flex items-center gap-md text-on-surface-variant hover:bg-surface-variant/30 hover:text-on-surface px-md py-sm rounded-lg transition-all duration-300 cursor-pointer">
+<span class="material-symbols-outlined">help</span>
+<span class="font-label-md text-label-md">Support</span>
+</div>
+<div class="flex items-center gap-md text-primary font-bold border-r-2 border-primary pb-1 px-md py-sm rounded-lg cursor-pointer">
+<span class="material-symbols-outlined">tune</span>
+<span class="font-label-md text-label-md">Settings</span>
+</div>
+</div>
+</nav>
+<!-- Main Canvas -->
+<main class="ml-panel-width pt-dock-height h-screen relative flex items-center justify-center px-xl">
+<div class="grid grid-cols-12 gap-lg w-full max-w-6xl">
+<!-- Left Side: Voice States Stack -->
+<div class="col-span-4 flex flex-col gap-md">
+<h3 class="font-label-md text-label-md text-on-surface-variant uppercase tracking-widest px-md mb-xs">System States</h3>
+<!-- Idle -->
+<div class="glass-panel rounded-full px-lg py-md flex items-center gap-md group cursor-pointer transition-all hover:bg-on-surface/5">
+<div class="w-2 h-2 rounded-full bg-on-surface-variant opacity-40"></div>
+<span class="material-symbols-outlined text-on-surface-variant">bedtime</span>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface">Idle</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant/60">Passive Monitoring</span>
+</div>
+</div>
+<!-- Listening -->
+<div class="glass-panel rounded-full px-lg py-md flex items-center gap-md group cursor-pointer transition-all hover:bg-on-surface/5">
+<div class="w-2 h-2 rounded-full bg-primary active-state-glow"></div>
+<span class="material-symbols-outlined text-primary">mic</span>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-primary">Listening</span>
+<span class="font-label-sm text-label-sm text-primary/60">Capturing Stream...</span>
+</div>
+</div>
+<!-- Thinking -->
+<div class="glass-panel rounded-full px-lg py-md flex items-center gap-md group cursor-pointer transition-all hover:bg-on-surface/5">
+<div class="w-2 h-2 rounded-full bg-secondary animate-pulse"></div>
+<span class="material-symbols-outlined text-secondary">psychology</span>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-secondary">Thinking</span>
+<span class="font-label-sm text-label-sm text-secondary/60">Processing Neural Latency</span>
+</div>
+</div>
+<!-- Speaking -->
+<div class="glass-panel speaking-glow rounded-full px-lg py-md flex items-center gap-md group cursor-pointer transition-all hover:bg-on-surface/5">
+<div class="w-2 h-2 rounded-full bg-primary active-state-glow"></div>
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">graphic_eq</span>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-primary">Speaking</span>
+<span class="font-label-sm text-label-sm text-primary/60">Output Active</span>
+</div>
+</div>
+</div>
+<!-- Right Side: Neural Configuration Panel -->
+<div class="col-span-8 flex flex-col gap-lg">
+<div class="glass-panel rounded-lg p-lg flex flex-col gap-lg">
+<div class="flex justify-between items-start border-b border-on-surface/10 pb-md">
+<div>
+<h2 class="font-headline-md text-headline-md text-on-surface">Neural Configuration</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Adjust ambient processing thresholds and verbal delivery.</p>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant opacity-50">data_exploration</span>
+</div>
+<!-- Sliders Section -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-lg">
+<div class="flex flex-col gap-sm">
+<label class="font-label-md text-label-md text-on-surface-variant flex justify-between">
+                                Sensitivity
+                                <span class="text-primary">84%</span>
+</label>
+<input class="w-full" max="100" min="0" type="range" value="84"/>
+<p class="font-label-sm text-label-sm opacity-40">Wake-word trigger threshold.</p>
+</div>
+<div class="flex flex-col gap-sm">
+<label class="font-label-md text-label-md text-on-surface-variant flex justify-between">
+                                Verbosity
+                                <span class="text-primary">42%</span>
+</label>
+<input class="w-full" max="100" min="0" type="range" value="42"/>
+<p class="font-label-sm text-label-sm opacity-40">Linguistic elaboration density.</p>
+</div>
+<div class="flex flex-col gap-sm">
+<label class="font-label-md text-label-md text-on-surface-variant flex justify-between">
+                                Awareness
+                                <span class="text-primary">Low</span>
+</label>
+<input class="w-full" max="2" min="0" type="range" value="0"/>
+<p class="font-label-sm text-label-sm opacity-40">Environmental context sensitivity.</p>
+</div>
+</div>
+<!-- Permission History Log -->
+<div class="mt-md">
+<h4 class="font-label-md text-label-md text-on-surface uppercase tracking-wider mb-md border-b border-on-surface/5 pb-xs">Permission History</h4>
+<div class="space-y-sm max-h-[180px] overflow-y-auto hide-scrollbar">
+<div class="flex items-center justify-between text-on-surface-variant py-xs hover:bg-on-surface/5 px-sm rounded transition-colors">
+<div class="flex items-center gap-md">
+<span class="material-symbols-outlined text-sm" style="font-size: 16px;">location_on</span>
+<span class="font-label-sm text-label-sm">Location Access - Ambient Weather</span>
+</div>
+<span class="font-label-sm text-label-sm opacity-40 italic">12:45 PM</span>
+</div>
+<div class="flex items-center justify-between text-on-surface-variant py-xs hover:bg-on-surface/5 px-sm rounded transition-colors">
+<div class="flex items-center gap-md">
+<span class="material-symbols-outlined text-sm" style="font-size: 16px;">calendar_today</span>
+<span class="font-label-sm text-label-sm">Calendar Sync - Work Profile</span>
+</div>
+<span class="font-label-sm text-label-sm opacity-40 italic">11:20 AM</span>
+</div>
+<div class="flex items-center justify-between text-on-surface-variant py-xs hover:bg-on-surface/5 px-sm rounded transition-colors">
+<div class="flex items-center gap-md text-error">
+<span class="material-symbols-outlined text-sm" style="font-size: 16px;">no_photography</span>
+<span class="font-label-sm text-label-sm">Camera - Access Denied</span>
+</div>
+<span class="font-label-sm text-label-sm opacity-40 italic">09:05 AM</span>
+</div>
+<div class="flex items-center justify-between text-on-surface-variant py-xs hover:bg-on-surface/5 px-sm rounded transition-colors">
+<div class="flex items-center gap-md">
+<span class="material-symbols-outlined text-sm" style="font-size: 16px;">contacts</span>
+<span class="font-label-sm text-label-sm">Contacts - Query Index</span>
+</div>
+<span class="font-label-sm text-label-sm opacity-40 italic">Yesterday</span>
+</div>
+</div>
+</div>
+<!-- Actions -->
+<div class="flex justify-end gap-md pt-md border-t border-on-surface/10">
+<button class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors">Reset Defaults</button>
+<button class="bg-primary-container text-on-primary-container px-lg py-sm rounded-full font-label-md text-label-md hover:scale-105 active:scale-95 transition-all">Apply Changes</button>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Bottom Nav Bar (Shared Component Anchor) -->
+<footer class="fixed bottom-lg left-1/2 -translate-x-1/2 rounded-full h-dock-height px-lg bg-surface-container/80 backdrop-blur-2xl border border-on-surface/15 shadow-[0_0_40px_rgba(224,188,115,0.1)] flex items-center justify-center gap-md z-50 min-w-[320px]">
+<div class="flex items-center gap-sm text-on-surface-variant px-md py-sm hover:bg-on-surface/10 transition-all cursor-pointer rounded-full active:scale-90 duration-150">
+<span class="material-symbols-outlined">mic</span>
+<span class="font-label-sm text-label-sm">Listen</span>
+</div>
+<div class="flex items-center gap-sm bg-primary-container text-on-primary-container rounded-full px-md py-sm cursor-pointer active:scale-90 duration-150">
+<span class="material-symbols-outlined">keyboard_command_key</span>
+<span class="font-label-sm text-label-sm">Control</span>
+</div>
+<div class="flex items-center gap-sm text-on-surface-variant px-md py-sm hover:bg-on-surface/10 transition-all cursor-pointer rounded-full active:scale-90 duration-150">
+<span class="material-symbols-outlined">mic_off</span>
+<span class="font-label-sm text-label-sm">Mute</span>
+</div>
+</footer>
+<!-- Animated Interaction Scripts -->
+<script>
+        // Simple micro-interaction for range inputs
+        const ranges = document.querySelectorAll('input[type="range"]');
+        ranges.forEach(range => {
+            range.addEventListener('input', (e) => {
+                const val = e.target.value;
+                const label = range.parentElement.querySelector('.text-primary');
+                if (label) {
+                    if (range.max == 2) {
+                        const labels = ['Low', 'Med', 'High'];
+                        label.textContent = labels[val];
+                    } else {
+                        label.textContent = val + '%';
+                    }
+                }
+            });
+        });
+
+        // Simulating the "Ambient Awareness" by slightly moving some elements based on mouse pos
+        document.addEventListener('mousemove', (e) => {
+            const panels = document.querySelectorAll('.glass-panel');
+            const x = (e.clientX - window.innerWidth / 2) / 50;
+            const y = (e.clientY - window.innerHeight / 2) / 50;
+            
+            panels.forEach((p, idx) => {
+                const depth = (idx + 1) * 0.5;
+                p.style.transform = `translate(${x * depth}px, ${y * depth}px)`;
+            });
+        });
+    </script>
+</body></html>

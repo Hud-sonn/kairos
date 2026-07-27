@@ -1,0 +1,45 @@
+kairos/
+├── MVP.md                      # this doc — full v1 spec, read first
+├── README.md                   # short public-facing description
+├── .env.example                # API key placeholders (Groq, OpenRouter, etc.)
+├── .gitignore
+├── config/
+│   └── default.config.yaml     # user settings: model choice, voice choice, thresholds
+│
+├── voice/
+│   ├── vad.py                  # Silero VAD wrapper
+│   ├── stt.py                  # STT router (local faster-whisper OR Groq API)
+│   ├── tts.py                  # Coqui/XTTS wrapper
+│   ├── endpoint_classifier.py  # pause/char-triggered "is user done" logic
+│   └── pipeline.py             # orchestrates VAD → STT → classifier → brain → TTS
+│
+├── brain/
+│   ├── router.py                # reasoning model selector (Groq/Gemini/OpenRouter/etc.)
+│   ├── speculative.py           # speculative reasoning pass + cancellation logic
+│   └── prompts/                 # system prompts, personality config
+│
+├── memory/
+│   ├── chat_history.py          # own conversation memory (session persistence)
+│   ├── graphiti_store.py        # Graphiti + FalkorDB integration
+│   ├── obsidian_writer.py       # writes to Obsidian vault if configured
+│   └── graphify_bridge.py       # codebase graph hookup (per-project, on demand)
+│
+├── os_control/
+│   ├── permissions.py           # confirmation/permission gate — mandatory checkpoint
+│   ├── window_manager.py        # wmctrl wrapper
+│   ├── input_control.py         # xdotool wrapper (click, type)
+│   └── screen_reader.py         # screenshot capture + call-app detection (coarse mitigation)
+│
+├── activation/
+│   ├── wake_word.py             # name-based wake trigger
+│   └── clap_detect.py           # audio transient detector
+│
+├── ui/                          # DEFERRED — placeholder only, do not build yet
+│   └── README.md                # "UI work paused — see MVP.md Non-Goals"
+│
+├── logs/                        # runtime logs, action history
+│
+└── tests/
+    ├── test_voice_pipeline.py
+    ├── test_permissions.py
+    └── test_memory.py

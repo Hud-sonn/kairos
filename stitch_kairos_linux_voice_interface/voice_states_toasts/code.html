@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Kairos Voice State Showcase</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&amp;family=JetBrains+Mono:wght@400;500&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@100..900&amp;family=Space+Grotesk:wght@100..900&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "inverse-on-surface": "#323033",
+                      "surface-container-high": "#2b292d",
+                      "on-primary-fixed": "#251a00",
+                      "on-tertiary-fixed": "#1e1b15",
+                      "surface": "#141316",
+                      "primary": "#e5c276",
+                      "on-primary": "#3f2e00",
+                      "surface-container-lowest": "#0f0e11",
+                      "error": "#ffb4ab",
+                      "primary-fixed-dim": "#e5c276",
+                      "on-error-container": "#ffdad6",
+                      "surface-tint": "#e5c276",
+                      "on-secondary-fixed-variant": "#5b4303",
+                      "tertiary-fixed": "#e9e1d6",
+                      "error-container": "#93000a",
+                      "surface-dim": "#141316",
+                      "on-tertiary": "#343029",
+                      "on-secondary": "#402d00",
+                      "on-tertiary-fixed-variant": "#4b463e",
+                      "on-surface": "#e6e1e6",
+                      "outline": "#999080",
+                      "outline-variant": "#4d4639",
+                      "primary-container": "#c4a35a",
+                      "surface-container-highest": "#363438",
+                      "tertiary": "#cdc5bb",
+                      "on-secondary-fixed": "#261a00",
+                      "secondary-fixed-dim": "#e6c278",
+                      "inverse-primary": "#755b18",
+                      "on-background": "#e6e1e6",
+                      "primary-fixed": "#ffdf9c",
+                      "on-secondary-container": "#d7b46c",
+                      "secondary": "#e6c278",
+                      "surface-container": "#211f23",
+                      "on-primary-fixed-variant": "#5b4300",
+                      "background": "#08070a",
+                      "surface-variant": "#363438",
+                      "inverse-surface": "#e6e1e6",
+                      "tertiary-fixed-dim": "#cdc5bb",
+                      "tertiary-container": "#ada69c",
+                      "on-error": "#690005",
+                      "on-tertiary-container": "#403c34",
+                      "surface-container-low": "#1c1b1f",
+                      "on-primary-container": "#4e3900",
+                      "secondary-fixed": "#ffdea0",
+                      "surface-bright": "#3a383c",
+                      "on-surface-variant": "#d0c5b4",
+                      "secondary-container": "#5e4505"
+              },
+              "borderRadius": {
+                      "DEFAULT": "1rem",
+                      "lg": "2rem",
+                      "xl": "3rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "md": "16px",
+                      "dock-height": "64px",
+                      "unit": "4px",
+                      "sm": "8px",
+                      "lg": "24px",
+                      "panel-width": "380px",
+                      "xl": "40px",
+                      "xs": "4px"
+              },
+              "fontFamily": {
+                      "display-lg": ["Space Grotesk"],
+                      "headline-md": ["Space Grotesk"],
+                      "label-sm": ["JetBrains Mono"],
+                      "body-lg": ["Space Grotesk"],
+                      "label-md": ["JetBrains Mono"]
+              }
+            }
+          }
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        
+        @keyframes equalizer {
+            0% { height: 4px; }
+            50% { height: 16px; }
+            100% { height: 4px; }
+        }
+        
+        .eq-bar {
+            width: 3px;
+            background-color: #e5c276;
+            border-radius: 99px;
+            animation: equalizer 0.8s ease-in-out infinite;
+        }
+        
+        .eq-bar:nth-child(2) { animation-delay: 0.1s; }
+        .eq-bar:nth-child(3) { animation-delay: 0.2s; }
+        .eq-bar:nth-child(4) { animation-delay: 0.3s; }
+        .eq-bar:nth-child(5) { animation-delay: 0.15s; }
+
+        .glass-blur {
+            background: rgba(19, 17, 23, 0.6);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+
+        .border-amber-glow {
+            border: 1px solid rgba(224, 188, 115, 0.3);
+            box-shadow: 0 0 15px rgba(224, 188, 115, 0.1);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head>
+<body class="bg-background text-on-surface font-body-lg min-h-screen flex flex-col items-center justify-center p-lg overflow-hidden">
+<!-- Top App Bar (From Shared Components) -->
+<header class="fixed top-0 left-0 w-full bg-surface/60 backdrop-blur-xl dark:bg-surface/60 flex items-center justify-between px-lg py-sm z-50 border-b border-white/15">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-primary dark:text-primary-fixed-dim" style="font-size: 24px;">blur_on</span>
+<h1 class="text-headline-md font-display-lg tracking-tight text-primary dark:text-primary-fixed-dim">Kairos</h1>
+</div>
+<div class="hidden md:flex gap-md items-center">
+<span class="text-label-md font-label-md text-primary font-bold">Showcase</span>
+<span class="text-label-md font-label-md text-on-surface-variant hover:bg-white/10 transition-colors px-md py-sm rounded-full cursor-pointer">System</span>
+</div>
+</header>
+<!-- Main Showcase Canvas -->
+<main class="w-full max-w-2xl flex flex-col gap-xl items-center relative py-xl">
+<!-- State 1: Idle -->
+<div class="flex flex-col items-center gap-md group w-full">
+<span class="text-label-md font-label-md text-on-surface-variant opacity-60">IDLE</span>
+<div class="w-24 h-12 glass-blur border border-white/15 rounded-full flex items-center justify-center transition-all duration-500 group-hover:scale-105">
+<div class="w-2 h-2 rounded-full bg-on-surface-variant/40"></div>
+</div>
+</div>
+<!-- State 2: Listening -->
+<div class="flex flex-col items-center gap-md group w-full">
+<span class="text-label-md font-label-md text-primary/80">LISTENING</span>
+<div class="w-48 h-12 glass-blur border-amber-glow rounded-full flex items-center justify-center animate-pulse duration-[2000ms] relative">
+<div class="absolute inset-0 rounded-full bg-primary/5"></div>
+<div class="w-3 h-3 rounded-full bg-primary shadow-[0_0_10px_rgba(229,194,118,0.5)]"></div>
+</div>
+</div>
+<!-- State 3: Thinking -->
+<div class="flex flex-col items-center gap-md group w-full">
+<span class="text-label-md font-label-md text-secondary">THINKING</span>
+<div class="w-40 h-12 glass-blur border border-white/15 rounded-full flex items-center justify-center overflow-hidden relative">
+<!-- STITCH_SHADER_START:ANIMATION_2 class="absolute inset-0 w-full h-full opacity-60" -->
+<div class="absolute inset-0 w-full h-full opacity-60" style="display:block;">
+<canvas id="shader-canvas-ANIMATION_2" style="display:block;width:100%;height:100%"></canvas>
+<script>
+(function() {
+  const canvas = document.getElementById('shader-canvas-ANIMATION_2');
+
+  // Sync the WebGL drawing-buffer size with the CSS-driven layout size.
+  // This fires on initial layout and whenever the element is resized.
+  function syncSize() {
+    const w = canvas.clientWidth  || 1280;
+    const h = canvas.clientHeight || 720;
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width  = w;
+      canvas.height = h;
+    }
+  }
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(syncSize).observe(canvas);
+  }
+  syncSize();
+
+  const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+  if (!gl) return;
+  const vs = `attribute vec2 a_position;
+varying vec2 v_texCoord;
+void main() {
+  v_texCoord = a_position * 0.5 + 0.5;
+  gl_Position = vec4(a_position, 0.0, 1.0);
+}`;
+  const fs = `precision highp float;
+varying vec2 v_texCoord;
+uniform float u_time;
+uniform vec2 u_resolution;
+uniform vec2 u_mouse;
+
+void main() {
+    vec2 uv = v_texCoord;
+    
+    // Create a cool-toned fluid wave for the "Thinking" state
+    // Base colors: Deep slate blue to cyan
+    vec3 color1 = vec3(0.1, 0.2, 0.4); // Deep Blue
+    vec3 color2 = vec3(0.0, 0.6, 0.8); // Cyan
+    vec3 color3 = vec3(0.05, 0.1, 0.2); // Near-black base
+    
+    // Multi-layered sine wave movement
+    float wave = sin(uv.x * 10.0 + u_time * 2.0) * 0.1;
+    wave += sin(uv.x * 20.0 - u_time * 1.5) * 0.05;
+    wave += sin(uv.y * 5.0 + u_time * 1.0) * 0.1;
+    
+    float strength = smoothstep(0.4, 0.6, uv.y + wave);
+    vec3 finalColor = mix(color3, mix(color1, color2, sin(u_time + uv.x) * 0.5 + 0.5), 1.0 - strength);
+    
+    // Add subtle "energy" pulses
+    float pulse = sin(u_time * 3.0) * 0.5 + 0.5;
+    finalColor += color2 * pulse * 0.1 * (1.0 - strength);
+    
+    gl_FragColor = vec4(finalColor, 1.0);
+}`;
+  function cs(type, src) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    return s;
+  }
+  const prog = gl.createProgram();
+  gl.attachShader(prog, cs(gl.VERTEX_SHADER, vs));
+  gl.attachShader(prog, cs(gl.FRAGMENT_SHADER, fs));
+  gl.linkProgram(prog);
+  gl.useProgram(prog);
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+  const pos = gl.getAttribLocation(prog, 'a_position');
+  gl.enableVertexAttribArray(pos);
+  gl.vertexAttribPointer(pos, 2, gl.FLOAT, false, 0, 0);
+  const uTime = gl.getUniformLocation(prog, 'u_time');
+  const uRes = gl.getUniformLocation(prog, 'u_resolution');
+  const uMouse = gl.getUniformLocation(prog, 'u_mouse');
+
+  // u_mouse is in pixel coordinates matching u_resolution (ShaderToy convention).
+  // Shaders that need normalized coords should use: u_mouse / u_resolution.
+  let mouse = { x: canvas.width / 2, y: canvas.height / 2 };
+  window.addEventListener('mousemove', (event) => {
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width && rect.height) {
+      const nx = (event.clientX - rect.left) / rect.width;
+      const ny = 1.0 - (event.clientY - rect.top) / rect.height;
+      mouse.x = nx * canvas.width;
+      mouse.y = ny * canvas.height;
+    }
+  });
+
+  function render(t) {
+    if (typeof ResizeObserver === 'undefined') syncSize();
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    if (uTime) gl.uniform1f(uTime, t * 0.001);
+    if (uRes) gl.uniform2f(uRes, canvas.width, canvas.height);
+    if (uMouse) gl.uniform2f(uMouse, mouse.x, mouse.y);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    requestAnimationFrame(render);
+  }
+  render(0);
+})();
+</script>
+</div>
+<!-- STITCH_SHADER_END:ANIMATION_2 -->
+<div class="z-10 w-2 h-2 rounded-full bg-white/20"></div>
+</div>
+</div>
+<!-- State 4: Speaking -->
+<div class="flex flex-col items-center gap-md group w-full">
+<span class="text-label-md font-label-md text-primary">SPEAKING</span>
+<div class="w-56 h-12 glass-blur border-amber-glow rounded-full flex items-center justify-center gap-1 shadow-[0_0_40px_rgba(224,188,115,0.1)]">
+<div class="eq-bar h-2"></div>
+<div class="eq-bar h-4"></div>
+<div class="eq-bar h-6"></div>
+<div class="eq-bar h-3"></div>
+<div class="eq-bar h-5"></div>
+<div class="eq-bar h-2"></div>
+<div class="eq-bar h-4"></div>
+</div>
+</div>
+</main>
+<!-- Permission Toast -->
+<div class="fixed bottom-24 left-1/2 -translate-x-1/2 w-[calc(100%-48px)] max-w-md z-[60] animate-in fade-in slide-in-from-bottom-4 duration-500">
+<div class="glass-blur border border-[#c4a35a] p-md rounded-lg flex flex-col gap-md shadow-2xl">
+<div class="flex items-center gap-sm">
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">terminal</span>
+<p class="font-label-md text-label-md text-on-surface">Terminal Request</p>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Run <span class="bg-white/10 px-1 rounded text-primary">sudo systemctl restart</span>?</p>
+<div class="flex justify-end gap-sm">
+<button class="px-md py-sm rounded-full text-label-md font-label-md text-on-surface-variant hover:bg-white/5 transition-all">Deny</button>
+<button class="px-md py-sm rounded-full text-label-md font-label-md bg-primary/20 text-primary border border-primary/30 hover:bg-primary/30 transition-all">Allow</button>
+</div>
+</div>
+</div>
+<!-- Bottom Nav Bar (From Shared Components) -->
+<nav class="fixed bottom-0 left-0 w-full flex justify-center pb-lg z-50 px-md">
+<div class="bg-surface-container/60 backdrop-blur-xl dark:bg-surface-container/60 rounded-full w-fit flex items-center border border-white/15 shadow-[0_0_40px_rgba(224,188,115,0.1)] px-sm py-xs">
+<div class="text-on-surface-variant px-md py-sm flex flex-row gap-sm items-center hover:bg-white/5 transition-all cursor-pointer">
+<span class="material-symbols-outlined">mic</span>
+<span class="text-label-md font-label-md">Listen</span>
+</div>
+<div class="text-on-surface-variant px-md py-sm flex flex-row gap-sm items-center hover:bg-white/5 transition-all cursor-pointer">
+<span class="material-symbols-outlined">database</span>
+<span class="text-label-md font-label-md">Memory</span>
+</div>
+<div class="text-on-surface-variant px-md py-sm flex flex-row gap-sm items-center hover:bg-white/5 transition-all cursor-pointer">
+<span class="material-symbols-outlined">segment</span>
+<span class="text-label-md font-label-md">Transcript</span>
+</div>
+<div class="bg-primary-container/80 text-on-primary-container rounded-full px-md py-sm flex flex-row gap-sm items-center scale-95 transition-all cursor-pointer">
+<span class="material-symbols-outlined">terminal</span>
+<span class="text-label-md font-label-md">Actions</span>
+</div>
+</div>
+</nav>
+<!-- Navigation Drawer (Predicted Hidden) -->
+<aside class="fixed right-0 top-0 h-full w-[380px] bg-surface-container-low/95 backdrop-blur-2xl border-l border-white/15 translate-x-full transition-transform duration-300 z-[100] flex flex-col p-lg" id="nav-drawer">
+<div class="flex items-center gap-md mb-xl">
+<div class="w-12 h-12 rounded-full overflow-hidden bg-primary/20 flex items-center justify-center">
+<span class="material-symbols-outlined text-primary">blur_on</span>
+</div>
+<div>
+<p class="font-display-lg text-primary text-body-lg">Kairos OS</p>
+<p class="text-label-sm font-label-sm text-on-surface-variant">v2.4.0-stable</p>
+</div>
+</div>
+<div class="flex flex-col gap-sm">
+<div class="flex items-center gap-md p-md rounded-lg hover:bg-white/5 transition-all cursor-pointer text-on-surface-variant">
+<span class="material-symbols-outlined">settings_input_component</span>
+<span class="text-body-lg font-body-lg">System Status</span>
+</div>
+<div class="flex items-center gap-md p-md rounded-lg hover:bg-white/5 transition-all cursor-pointer text-on-surface-variant">
+<span class="material-symbols-outlined">verified_user</span>
+<span class="text-body-lg font-body-lg">Permission History</span>
+</div>
+<div class="flex items-center gap-md p-md rounded-lg text-primary bg-primary/10 border-r-2 border-primary cursor-pointer">
+<span class="material-symbols-outlined">neurology</span>
+<span class="text-body-lg font-body-lg">Neural Settings</span>
+</div>
+</div>
+</aside>
+<script>
+        // Simple Interaction for Drawer
+        document.querySelector('header h1').addEventListener('click', () => {
+            const drawer = document.getElementById('nav-drawer');
+            drawer.classList.toggle('translate-x-full');
+        });
+
+        // Close drawer if clicking outside
+        document.addEventListener('click', (e) => {
+            const drawer = document.getElementById('nav-drawer');
+            const header = document.querySelector('header');
+            if (!drawer.contains(e.target) && !header.contains(e.target)) {
+                drawer.classList.add('translate-x-full');
+            }
+        });
+    </script>
+</body></html>

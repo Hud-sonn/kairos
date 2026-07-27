@@ -1,0 +1,74 @@
+# =============================================================================
+# Kairos — Default Configuration
+# User-editable YAML. API keys read from environment, never stored here.
+# =============================================================================
+
+# --- Speech-to-Text ---
+stt:
+  # "groq" (API, default) or "local" (faster-whisper)
+  provider: groq
+  # Groq Whisper model (used if provider == "groq")
+  model: whisper-large-v3
+  # faster-whisper model size (used if provider == "local")
+  # Options: tiny, base, small, medium, large-v2, large-v3
+  local_model_size: base
+  # Language hint (auto-detect if empty)
+  language: ""
+
+# --- Reasoning ("The Brain") ---
+reasoning:
+  # Provider: groq, gemini, openrouter, openai
+  provider: groq
+  # Model identifier for the chosen provider
+  model: llama-3.3-70b-versatile
+  # Generation parameters
+  temperature: 0.7
+  max_tokens: 2048
+  top_p: 0.9
+
+# --- Text-to-Speech ---
+tts:
+  # "edge-tts" (Microsoft Edge TTS, default) or "xtts" (local, if installed)
+  provider: edge-tts
+  # Voice for edge-tts (see `edge-tts --list-voices`)
+  voice: en-US-JennyNeural
+  # Speech rate adjustment ("+0%", "+20%", "-10%", etc.)
+  rate: "+0%"
+  # Volume adjustment ("+0%", "+50%", etc.)
+  volume: "+0%"
+  # Language code (for xtts fallback)
+  language: en
+
+# --- Voice Activity Detection ---
+vad:
+  # Silero VAD threshold (0.0–1.0). Lower = more sensitive.
+  threshold: 0.5
+  # Minimum speech duration before triggering (ms)
+  min_speech_duration_ms: 100
+  # Silence before VAD considers utterance ended (ms)
+  min_silence_duration_ms: 500
+
+# --- Endpoint Classifier (Phase 2 — tuning values) ---
+endpoint:
+  # Silence threshold for "probably done" (ms)
+  min_silence_ms: 250
+  # Max characters before forcing endpoint check
+  max_characters: 50
+  # Classifier confidence threshold (Phase 2 tuning)
+  confidence_threshold: 0.7
+
+# --- Activation ---
+activation:
+  wake_word: "kairos"
+  clap_detection: true
+  # Start listening on boot (requires systemd user service or similar)
+  auto_start: false
+
+# --- Microphone ---
+audio:
+  # Input device index. Leave empty for system default.
+  input_device_index: null
+  # Sample rate (Hz). 16000 for STT/VAD compatibility.
+  sample_rate: 16000
+  # Frame size for VAD processing
+  frame_size: 512

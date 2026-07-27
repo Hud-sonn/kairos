@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Kairos OS - Dashboard</title>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "primary-fixed-dim": "#e5c276",
+                    "on-primary-fixed-variant": "#5b4300",
+                    "on-surface": "#e6e1e6",
+                    "secondary-fixed": "#ffdea0",
+                    "surface-container-highest": "#363438",
+                    "surface-bright": "#3a383c",
+                    "on-tertiary-fixed": "#1e1b15",
+                    "on-tertiary-container": "#403c34",
+                    "background": "#08070a", // User requested near-black #08070a
+                    "inverse-surface": "#e6e1e6",
+                    "inverse-on-surface": "#323033",
+                    "secondary-fixed-dim": "#e6c278",
+                    "surface-container-high": "#2b292d",
+                    "surface": "#141316",
+                    "on-surface-variant": "#d0c5b4",
+                    "on-error-container": "#ffdad6",
+                    "surface-tint": "#e5c276",
+                    "error-container": "#93000a",
+                    "secondary-container": "#5e4505",
+                    "on-error": "#690005",
+                    "tertiary-container": "#ada69c",
+                    "surface-variant": "#363438",
+                    "on-tertiary": "#343029",
+                    "on-tertiary-fixed-variant": "#4b463e",
+                    "tertiary-fixed-dim": "#cdc5bb",
+                    "secondary": "#e6c278",
+                    "primary-container": "#c4a35a",
+                    "primary": "#e5c276",
+                    "on-secondary-container": "#d7b46c",
+                    "surface-container-lowest": "#0f0e11",
+                    "outline-variant": "#4d4639",
+                    "on-primary-fixed": "#251a00",
+                    "on-secondary-fixed-variant": "#5b4303",
+                    "tertiary-fixed": "#e9e1d6",
+                    "primary-fixed": "#ffdf9c",
+                    "on-background": "#e6e1e6",
+                    "on-primary": "#3f2e00",
+                    "inverse-primary": "#755b18",
+                    "on-primary-container": "#4e3900",
+                    "surface-dim": "#141316",
+                    "on-secondary": "#402d00",
+                    "tertiary": "#cdc5bb",
+                    "surface-container": "#211f23",
+                    "outline": "#999080",
+                    "error": "#ffb4ab",
+                    "surface-container-low": "#1c1b1f",
+                    "on-secondary-fixed": "#261a00"
+            },
+            "borderRadius": {
+                    "DEFAULT": "1rem",
+                    "lg": "2rem",
+                    "xl": "3rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "panel-width": "380px",
+                    "unit": "4px",
+                    "sm": "8px",
+                    "lg": "24px",
+                    "xs": "4px",
+                    "xl": "40px",
+                    "md": "16px",
+                    "dock-height": "64px"
+            },
+            "fontFamily": {
+                    "headline-md": ["Space Grotesk"],
+                    "display-lg": ["Space Grotesk"],
+                    "body-lg": ["Space Grotesk"],
+                    "label-sm": ["JetBrains Mono"],
+                    "label-md": ["JetBrains Mono"],
+                    "body-sm": ["Space Grotesk"]
+            },
+            "fontSize": {
+                    "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "500"}],
+                    "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                    "label-sm": ["11px", {"lineHeight": "14px", "letterSpacing": "0.03em", "fontWeight": "400"}],
+                    "label-md": ["13px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                    "body-sm": ["15px", {"lineHeight": "22px", "fontWeight": "400"}],
+                    "display-lg": ["48px", {"lineHeight": "52px", "letterSpacing": "-0.02em", "fontWeight": "700"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body {
+            background-color: #08070a;
+            color: #e8e0d5; /* Bone text */
+            overflow: hidden;
+        }
+        .glass-panel {
+            background: rgba(19, 17, 23, 0.6);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(232, 224, 213, 0.15);
+        }
+        .amber-glow {
+            box-shadow: 0 0 40px rgba(224, 188, 115, 0.1);
+        }
+        .speaking-glow {
+            animation: pulse 2s infinite ease-in-out;
+            box-shadow: 0 0 30px rgba(224, 188, 115, 0.2);
+            border: 1px solid #e0bc73;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 0.8; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.02); }
+        }
+        .neural-bar-fill {
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(224, 188, 115, 0.3); border-radius: 10px; }
+    </style>
+</head>
+<body class="font-body-sm selection:bg-primary/30 selection:text-primary overflow-hidden h-screen flex flex-col">
+<!-- TopAppBar -->
+<header class="fixed top-0 left-0 w-full h-dock-height z-50 bg-surface/60 backdrop-blur-md border-b border-on-surface/15 flex justify-between items-center px-lg shadow-none">
+<div class="font-headline-md text-headline-md text-on-surface uppercase tracking-widest">Kairos OS</div>
+<div class="flex items-center gap-md">
+<span class="material-symbols-outlined text-primary cursor-pointer active:scale-95 transition-colors hover:text-primary">signal_cellular_alt</span>
+<span class="material-symbols-outlined text-primary cursor-pointer active:scale-95 transition-colors hover:text-primary">battery_charging_full</span>
+<div class="w-px h-4 bg-on-surface/15 mx-xs"></div>
+<span class="material-symbols-outlined text-on-surface-variant cursor-pointer active:scale-95 transition-colors hover:text-primary">settings</span>
+</div>
+</header>
+<!-- SideNavBar (Suppressed for Dashboard Focused Layout, but logic suggests presence if it were a hub. We'll use the 3-column layout as requested.) -->
+<!-- Main Workspace -->
+<main class="flex-1 mt-dock-height mb-[100px] grid grid-cols-1 md:grid-cols-12 gap-lg px-lg py-lg h-[calc(100vh-164px)] overflow-hidden">
+<!-- Column 1: Memory -->
+<section class="md:col-span-3 flex flex-col gap-md h-full">
+<div class="flex items-center gap-sm px-sm">
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">grain</span>
+<h2 class="font-label-md text-label-md uppercase tracking-wider text-on-surface">Memory</h2>
+</div>
+<div class="flex-1 overflow-y-auto space-y-md pr-sm">
+<!-- Memory Card -->
+<div class="glass-panel p-md rounded-lg border-primary/40 amber-glow hover:border-primary transition-colors cursor-pointer group">
+<div class="flex justify-between items-start mb-xs">
+<span class="font-label-sm text-label-sm text-primary">Contextual Preference</span>
+<span class="material-symbols-outlined text-primary text-[16px]">push_pin</span>
+</div>
+<p class="text-on-surface font-body-sm">Prefers low-lighting interfaces during evening sessions (18:00 - 04:00).</p>
+</div>
+<div class="glass-panel p-md rounded-lg border-primary/20 hover:border-primary/60 transition-colors cursor-pointer">
+<span class="font-label-sm text-label-sm text-on-surface-variant mb-xs block">Fact Retrieval</span>
+<p class="text-on-surface font-body-sm">Project 'Aether' deadline shifted to Friday. All neural logs synchronized.</p>
+</div>
+<div class="glass-panel p-md rounded-lg border-primary/20 hover:border-primary/60 transition-colors cursor-pointer">
+<span class="font-label-sm text-label-sm text-on-surface-variant mb-xs block">Entity Affinity</span>
+<p class="text-on-surface font-body-sm">Frequent collaboration with User 'Elias' on architectural shaders.</p>
+</div>
+<!-- Abstract Decorative Image for Memory -->
+<div class="relative h-32 rounded-lg overflow-hidden glass-panel border-primary/10">
+<img class="w-full h-full object-cover opacity-50" data-alt="An ethereal abstract representation of a digital brain, featuring golden neural pathways and glowing amber nodes interconnected in a deep space-black environment. The lighting is soft and cinematic, emphasizing the glassmorphic depth and the premium 'Quietly Superior' brand aesthetic of Kairos OS. High-tech crystalline textures reflect the amber glow." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAoKBATM5CzKjkmJBNcRdz65Nzd9WBCQt2gxYOC2wcNaR6DiDASs7k69izU8qw9-BT-qOe-idojrkVILZ-KMsQNvLBiBgPx_IYvA6gk4Cu-ZvWzn-kDl6eiFE6SitbjJ-yHFyS_cIHRt_FWQmLAbSqg5Su4z9aDDUvA1iNnONAWWExVfegTQ7RXdE4oB2FIfNdJRvV3trk-bbPEXLZn6Rt-qfuC79bgSUYnD4d6VrGa2DS4EbFrCpgMzxg2L8i75roYEYUHvdow6omu"/>
+<div class="absolute inset-0 bg-gradient-to-t from-background to-transparent"></div>
+<div class="absolute bottom-xs left-sm font-label-sm text-label-sm text-primary">Visualized Synapses</div>
+</div>
+</div>
+</section>
+<!-- Column 2: Live Transcript -->
+<section class="md:col-span-6 flex flex-col h-full glass-panel rounded-lg overflow-hidden border-on-surface/10 relative">
+<!-- Shading overlay -->
+
+<div class="p-md border-b border-on-surface/10 flex justify-between items-center">
+<div class="flex items-center gap-sm">
+<span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+<h2 class="font-label-md text-label-md text-on-surface">Live Transcript</h2>
+</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant">Active • 128ms Latency</div>
+</div>
+<div class="flex-1 p-lg font-label-md text-label-md overflow-y-auto space-y-lg" id="transcript-container">
+<div class="flex flex-col gap-xs">
+<span class="text-primary opacity-50">USER:</span>
+<p class="text-on-surface">Kairos, what is the current load on the project Aether rendering pipeline?</p>
+</div>
+<div class="flex flex-col gap-xs">
+<span class="text-primary">KAIROS:</span>
+<p class="text-on-surface-variant">The pipeline is currently operating at 64% capacity. Memory allocation is stable. Would you like me to prioritize the ambient occlusion pass?</p>
+</div>
+<div class="flex flex-col gap-xs">
+<span class="text-primary opacity-50">USER:</span>
+<p class="text-on-surface">Yes, and log the power consumption spikes over the last hour.</p>
+</div>
+<div class="flex flex-col gap-xs">
+<span class="text-primary">KAIROS:</span>
+<p class="text-on-surface-variant">Understood. Initiating <span class="text-primary border-b border-primary/30">Priority Optimization</span>. Logging consumption history now. Anything else?</p>
+</div>
+<!-- Active Word Effect -->
+<div class="flex flex-col gap-xs border-l-2 border-primary pl-md">
+<span class="text-primary opacity-50">USER:</span>
+<p class="text-on-surface-variant">No, that's <span class="text-primary animate-pulse">everything</span> for now.</p>
+</div>
+</div>
+</section>
+<!-- Column 3: System Logs -->
+<section class="md:col-span-3 flex flex-col gap-lg h-full">
+<!-- Neural Load Card -->
+<div class="glass-panel p-lg rounded-lg border-on-surface/10">
+<h2 class="font-label-md text-label-md text-on-surface-variant mb-md uppercase tracking-widest">Neural Load</h2>
+<div class="flex flex-col gap-sm">
+<div class="flex justify-between font-label-sm text-label-sm">
+<span>CORE_INTELLECT</span>
+<span class="text-primary">82%</span>
+</div>
+<div class="w-full h-1 bg-surface-container rounded-full overflow-hidden">
+<div class="neural-bar-fill h-full bg-primary" style="width: 82%;"></div>
+</div>
+</div>
+<div class="mt-md flex flex-col gap-sm">
+<div class="flex justify-between font-label-sm text-label-sm">
+<span>SYNAPTIC_BANDWIDTH</span>
+<span class="text-on-surface">41%</span>
+</div>
+<div class="w-full h-1 bg-surface-container rounded-full overflow-hidden">
+<div class="neural-bar-fill h-full bg-on-surface/30" style="width: 41%;"></div>
+</div>
+</div>
+</div>
+<!-- Command History -->
+<div class="flex-1 flex flex-col gap-sm">
+<h2 class="font-label-md text-label-md text-on-surface-variant px-sm mb-xs">Command History</h2>
+<div class="flex-1 overflow-y-auto space-y-2 pr-2">
+<div class="bg-surface-container-low/40 p-sm rounded border-l border-primary/20 font-label-sm text-label-sm flex justify-between items-center group hover:bg-surface-container-high transition-colors">
+<span class="text-on-surface-variant truncate">EX_OPT_PIPELINE --FORCE</span>
+<span class="text-[10px] opacity-30 group-hover:opacity-100">14:22:01</span>
+</div>
+<div class="bg-surface-container-low/40 p-sm rounded border-l border-on-surface/5 font-label-sm text-label-sm flex justify-between items-center group hover:bg-surface-container-high transition-colors">
+<span class="text-on-surface-variant truncate">MEM_GET_ENTITY --ELIAS</span>
+<span class="text-[10px] opacity-30 group-hover:opacity-100">14:19:10</span>
+</div>
+<div class="bg-surface-container-low/40 p-sm rounded border-l border-on-surface/5 font-label-sm text-label-sm flex justify-between items-center group hover:bg-surface-container-high transition-colors">
+<span class="text-on-surface-variant truncate">SYS_THEME_SET --DARK_GLASS</span>
+<span class="text-[10px] opacity-30 group-hover:opacity-100">14:15:32</span>
+</div>
+<div class="bg-surface-container-low/40 p-sm rounded border-l border-error/20 font-label-sm text-label-sm flex justify-between items-center group hover:bg-surface-container-high transition-colors">
+<span class="text-error truncate">AUTH_FAIL --RETRY_3</span>
+<span class="text-[10px] opacity-30 group-hover:opacity-100">14:12:44</span>
+</div>
+</div>
+</div>
+<!-- System Visualizer Mini -->
+<div class="h-40 glass-panel rounded-lg overflow-hidden border-on-surface/5">
+
+</div>
+</section>
+</main>
+<!-- BottomNavBar (Pill-Shaped Dock) -->
+<nav class="fixed bottom-lg left-1/2 -translate-x-1/2 rounded-full h-dock-height px-lg bg-surface-container/80 backdrop-blur-2xl border border-on-surface/15 shadow-[0_0_40px_rgba(224,188,115,0.1)] flex items-center justify-center gap-md z-50 min-w-[320px]">
+<!-- Listen (Inactive) -->
+<button class="flex items-center gap-sm text-on-surface-variant px-md py-sm hover:bg-on-surface/10 transition-all active:scale-90 duration-150 rounded-full">
+<span class="material-symbols-outlined" data-icon="mic">mic</span>
+<span class="font-label-sm text-label-sm">Listen</span>
+</button>
+<!-- Control (Active) -->
+<button class="flex items-center gap-sm bg-primary-container text-on-primary-container rounded-full px-md py-sm transition-all active:scale-90 duration-150">
+<span class="material-symbols-outlined" data-icon="keyboard_command_key">keyboard_command_key</span>
+<span class="font-label-sm text-label-sm">Control</span>
+</button>
+<!-- Mute (Inactive) -->
+<button class="flex items-center gap-sm text-on-surface-variant px-md py-sm hover:bg-on-surface/10 transition-all active:scale-90 duration-150 rounded-full">
+<span class="material-symbols-outlined" data-icon="mic_off">mic_off</span>
+<span class="font-label-sm text-label-sm">Mute</span>
+</button>
+</nav>
+<!-- Speaking Pulse Component (Floating HUD Element) -->
+<div class="fixed bottom-32 left-1/2 -translate-x-1/2 flex flex-col items-center gap-sm">
+<div class="h-1 w-48 bg-primary/20 rounded-full overflow-hidden relative">
+<div class="absolute inset-0 bg-primary w-2/3 animate-[pulse_1s_infinite_ease-in-out]"></div>
+</div>
+<span class="font-label-sm text-label-sm text-primary tracking-widest uppercase opacity-80">Kairos is Listening...</span>
+</div>
+<!-- Scripts for Interaction -->
+<script>
+        // Simulate a simple transcript scrolling effect or micro-interaction
+        const container = document.getElementById('transcript-container');
+        setInterval(() => {
+            // Slight scroll jitter or dynamic update simulation can go here
+        }, 5000);
+
+        // Interaction for buttons
+        document.querySelectorAll('button').forEach(btn => {
+            btn.addEventListener('mousedown', () => {
+                btn.style.transform = 'scale(0.95)';
+            });
+            btn.addEventListener('mouseup', () => {
+                btn.style.transform = '';
+            });
+        });
+    </script>
+</body></html>
