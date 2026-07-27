@@ -46,3 +46,7 @@ stitch_kairos_linux_voice_interface.zip
 
 # Virtual env (local development)
 venv/
+
+# Runtime databases (created at runtime)
+*.db
+*.sqlite

@@ -37,6 +37,10 @@ from voice.tts import TTS
 from voice.endpoint_classifier import EndpointClassifier, ClassifierResult
 from brain.speculative import SpeculativeReasoner, SpeculativeDraft
 from brain.router import ReasoningRouter
+from memory.injector import MemoryInjector
+from memory.session import SessionMemory
+from memory.persistent import PersistentMemory
+from memory.obsidian import ObsidianWriter
 
 logger = logging.getLogger(__name__)
 
@@ -112,6 +116,7 @@ class VoicePipeline:
         stt: STT | None = None,
         tts: TTS | None = None,
         brain: ReasoningRouter | None = None,
+        memory: MemoryInjector | None = None,
         on_state_change: Callable[[PipelineState], None] | None = None,
     ) -> None:
         cfg: dict[str, Any] = {**_DEFAULT_CONFIG, **(config or {})}
@@ -138,6 +143,19 @@ class VoicePipeline:
             brain_router=self.brain,
             config=cfg.get("speculative", {}),
         )
+
+        # ── Memory ────────────────────────────────────────────────────
+        mem_cfg = cfg.get("memory", {})
+        self.memory = memory or MemoryInjector(
+            session=SessionMemory(max_size=int(mem_cfg.get("session_max_size", 50))),
+            persistent=PersistentMemory(
+                db_path=mem_cfg.get("db_path") or None,
+            ),
+            obsidian=ObsidianWriter(
+                vault_path=mem_cfg.get("obsidian_vault") or None,
+            ),
+        )
+        self._enable_context_injection = bool(mem_cfg.get("enable_context_injection", True))
 
         # ── Threading ─────────────────────────────────────────────────
         self._audio_queue: deque[np.ndarray] = deque()
@@ -396,6 +414,7 @@ class VoicePipeline:
             if draft and draft.text:
                 response = draft.text
                 logger.info("Using speculative draft (%d chars)", len(response))
+                self.memory.record_interaction(transcript=transcript, response=response)
 
         # If no speculative draft, call brain
         if response is None:
@@ -410,13 +429,24 @@ class VoicePipeline:
     # ── Brain call ────────────────────────────────────────────────────
 
     def _call_brain(self, transcript: str) -> str | None:
-        """Route transcript through the reasoning model."""
+        """Route transcript through the reasoning model with memory context."""
         try:
-            messages = [
-                {"role": "system", "content": self.system_prompt},
-                {"role": "user", "content": transcript},
-            ]
+            if self._enable_context_injection:
+                messages = self.memory.build_messages(
+                    user_input=transcript,
+                    system_prompt=self.system_prompt,
+                )
+            else:
+                messages = [
+                    {"role": "system", "content": self.system_prompt},
+                    {"role": "user", "content": transcript},
+                ]
             response = self.brain.chat(messages)
+            if response:
+                self.memory.record_interaction(
+                    transcript=transcript,
+                    response=response,
+                )
             return response
         except Exception as exc:
             logger.error("Brain call failed: %s", exc)

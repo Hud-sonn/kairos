@@ -72,3 +72,18 @@ audio:
   sample_rate: 16000
   # Frame size for VAD processing
   frame_size: 512
+
+# --- Memory (Phase 4) ---
+memory:
+  # Session memory: max messages kept in context
+  session_max_size: 50
+  # Persistent memory: SQLite database path (default: memory/kairos_memory.db)
+  db_path: ""
+  # Obsidian vault path (leave empty to disable)
+  obsidian_vault: ""
+  # Enable persistent context injection into brain prompts
+  enable_context_injection: true
+  # Max facts to include in context
+  max_context_facts: 8
+  # Max past conversations to include in context
+  max_context_conversations: 3
