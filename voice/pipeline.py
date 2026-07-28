@@ -394,6 +394,7 @@ class VoicePipeline:
             self._utt_in_progress = False
             self.classifier.reset()
             self.speculator.cancel()
+            self._get_utterance_audio()  # discard stale buffer
             # Speak check-in phrase
             self._speak_response(_CHECKIN_PHRASE)
             return
@@ -428,6 +429,11 @@ class VoicePipeline:
 
         logger.info("Final transcript: %s", transcript)
         self._update_state(status=PipelineStatus.PROCESSING, transcript=transcript)
+
+        # Feed transcript into classifier for future utterance context
+        # (char-based endpointing requires streaming STT to be fully effective;
+        #  this at least seeds the classifier with context for follow-ups)
+        self.classifier.add_transcript_chars(transcript)
 
         # Check if speculative draft is ready
         response: str | None = None

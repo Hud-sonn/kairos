@@ -78,7 +78,21 @@ def main():
     if not args.ui_only:
         try:
             from voice.pipeline import VoicePipeline
-            cfg_dict = config.raw() if hasattr(config, 'raw') else (config or {})
+            # Flatten config: pipeline expects audio.* keys at top level
+            cfg_dict: dict = {}
+            if config is not None:
+                if hasattr(config, 'raw'):
+                    raw = config.raw()
+                    # Promote audio.*, vad.*, stt.* etc to top level
+                    for section in ('audio', 'vad', 'stt', 'tts', 'reasoning', 'endpoint', 'speculative', 'activation', 'memory'):
+                        if section in raw:
+                            cfg_dict.update(raw[section])
+                    # Top-level keys override section values
+                    for k, v in raw.items():
+                        if not isinstance(v, dict):
+                            cfg_dict[k] = v
+                else:
+                    cfg_dict = dict(config)
             pipeline = VoicePipeline(cfg_dict)
             logger.info("VoicePipeline created")
         except Exception as exc:
@@ -105,8 +119,18 @@ def main():
                 time.sleep(1)
         except KeyboardInterrupt:
             logger.info("Shutdown requested")
+        except Exception as exc:
+            logger.error("Pipeline failed to start: %s", exc)
+            logger.info("Falling back to UI-only mode")
+            pipeline = None
+            try:
+                while True:
+                    time.sleep(1)
+            except KeyboardInterrupt:
+                logger.info("Shutdown requested")
         finally:
-            pipeline.stop()
+            if pipeline:
+                pipeline.stop()
     else:
         try:
             while True:

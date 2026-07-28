@@ -83,7 +83,6 @@ _SAFE_ACTIONS: set[str] = {
     "window.list",
     "window.get_active",
     "clipboard.read",
-    "system.exec",
 }
 
 # ─── Permission levels ───────────────────────────────────────────────────

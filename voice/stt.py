@@ -187,5 +187,17 @@ class STT:
     def provider(self) -> str:
         return self.provider_name
 
+    @property
+    def supports_streaming(self) -> bool:
+        """Whether this provider supports incremental/streaming transcription.
+
+        Both Groq Whisper API and faster-whisper are batch-only — they
+        require the full utterance audio before returning text. This means
+        punctuation-detection and char-threshold endpointing in the
+        EndpointClassifier are gated on a streaming STT backend being added.
+        Until then, only silence-timeout endpointing is active.
+        """
+        return False
+
     def __repr__(self) -> str:
         return f"STT(provider={self.provider_name})"

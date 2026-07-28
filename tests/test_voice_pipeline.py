@@ -291,8 +291,8 @@ class TestEndpointClassifier(unittest.TestCase):
         self.classifier._utterance_chars = list("hello")
         # Bypass nudge cooldown (default 8s)
         self.classifier._last_nudge_time = -10.0
-        # Nudge requires LOW confidence + 1.5-2.5s silence
-        result = self.classifier.evaluate(timestamp=1.8)
+        # Nudge requires LOW confidence + 0.8-1.5s silence
+        result = self.classifier.evaluate(timestamp=1.2)
         # Should flag as "nudge" action
         self.assertEqual(result.reason, "nudge")
 

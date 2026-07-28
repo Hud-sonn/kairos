@@ -10,15 +10,15 @@ Architecture:
   │  80% sure    │                      │  ┌─ draft thread  │
   │  user done   │                      │  └─ cancellation  │
   └──────────────┘                      └────────┬─────────┘
-                                                 │
-                                    ┌────────────┴────────────┐
-                                    │                         │
-                                    ▼                         ▼
-                              User resumes              User done
-                              → cancel draft          → use draft
-                                    │                         │
-                                    ▼                         ▼
-                              Reset state           Return to pipeline
+                                                  │
+                                     ┌────────────┴────────────┐
+                                     │                         │
+                                     ▼                         ▼
+                               User resumes              User done
+                               → cancel draft          → use draft
+                                     │                         │
+                                     ▼                         ▼
+                               Reset state           Return to pipeline
 """
 
 from __future__ import annotations
@@ -62,6 +62,9 @@ _DEFAULT_CONFIG = {
 class SpeculativeReasoner:
     """Manages speculative reasoning with cancellation support.
 
+    Each speculation attempt gets its own threading.Event to prevent
+    a late-finishing stale thread from overwriting a newer draft.
+
     Usage:
         reasoner = SpeculativeReasoner(router, config)
 
@@ -90,7 +93,6 @@ class SpeculativeReasoner:
 
         self._draft = SpeculativeDraft()
         self._thread: threading.Thread | None = None
-        self._cancel_event = threading.Event()
         self._lock = threading.Lock()
         self._on_draft_ready: Callable[[SpeculativeDraft], None] | None = None
 
@@ -124,6 +126,10 @@ class SpeculativeReasoner:
     ) -> SpeculativeDraft:
         """Begin speculative response drafting in a background thread.
 
+        Each call creates its own cancellation Event, so a late-finishing
+        stale thread from a previous speculation cannot overwrite the
+        current draft.
+
         Args:
             context_text: The partial utterance text so far.
             confidence: Classifier confidence that user is done.
@@ -135,19 +141,22 @@ class SpeculativeReasoner:
         # Cancel any existing speculation first
         self.cancel()
 
+        # Create a fresh cancellation Event for THIS speculation
+        cancel_event = threading.Event()
+
         with self._lock:
             self._draft = SpeculativeDraft(
                 state=SpeculativeState.DRAFTING,
                 confidence=confidence,
             )
-            self._cancel_event.clear()
+            self._cancel_event = cancel_event
             self._on_draft_ready = on_draft_ready
 
         logger.info("Starting speculation (confidence=%.2f, aggro=%.1f)", confidence, self.aggressiveness)
 
         self._thread = threading.Thread(
             target=self._draft_worker,
-            args=(context_text,),
+            args=(context_text, cancel_event),
             name="speculative-draft",
             daemon=True,
         )
@@ -156,12 +165,14 @@ class SpeculativeReasoner:
 
     def cancel(self) -> None:
         """Cancel any in-flight speculation. Called when user resumes speaking."""
-        if self._draft.state in (SpeculativeState.DRAFTING, SpeculativeState.DRAFT_READY):
-            self._cancel_event.set()
-            with self._lock:
+        cancel_event = getattr(self, '_cancel_event', None)
+        if cancel_event:
+            cancel_event.set()
+        with self._lock:
+            if self._draft.state in (SpeculativeState.DRAFTING, SpeculativeState.DRAFT_READY):
                 self._draft.state = SpeculativeState.CANCELLED
                 self._draft.cancelled = True
-            logger.debug("Speculation cancelled — user resumed speaking")
+                logger.debug("Speculation cancelled — user resumed speaking")
 
     def commit(self) -> SpeculativeDraft | None:
         """Commit the current draft (user is confirmed done).
@@ -199,14 +210,19 @@ class SpeculativeReasoner:
 
     # ── Internal ──────────────────────────────────────────────────────
 
-    def _draft_worker(self, context_text: str) -> None:
-        """Background thread: calls the brain router to draft a response."""
+    def _draft_worker(self, context_text: str, cancel_event: threading.Event) -> None:
+        """Background thread: calls the brain router to draft a response.
+
+        Args:
+            context_text: The partial utterance to draft from.
+            cancel_event: Per-speculation Event — if set, this worker
+                discards its result regardless of self._cancel_event.
+        """
         start = time.time()
         draft_text = ""
 
         try:
-            if self.brain_router is not None and not self._cancel_event.is_set():
-                # Phase 2: actually call the brain
+            if self.brain_router is not None and not cancel_event.is_set():
                 messages = [
                     {"role": "system", "content": "You are Kairos, an OS-level voice assistant. Draft a concise response based on what the user has said so far."},
                     {"role": "user", "content": context_text},
@@ -215,10 +231,9 @@ class SpeculativeReasoner:
                 if result:
                     draft_text = result[:self.max_draft_chars]
             else:
-                # No brain router yet — simulate with echo
-                if not self._cancel_event.is_set():
+                if not cancel_event.is_set():
                     import time as _time
-                    _time.sleep(0.3)  # Simulate thinking time
+                    _time.sleep(0.3)
                     draft_text = f"[speculative draft based on: {context_text[:100]}]"
         except Exception as exc:
             logger.warning("Speculative draft failed: %s", exc)
@@ -226,8 +241,10 @@ class SpeculativeReasoner:
 
         elapsed = time.time() - start
 
-        with self._lock:
-            if not self._cancel_event.is_set():
+        # Only commit the draft if THIS speculation's event is not set
+        # (not some newer speculation's cleared event)
+        if not cancel_event.is_set():
+            with self._lock:
                 self._draft.text = draft_text
                 self._draft.elapsed_s = elapsed
                 self._draft.state = SpeculativeState.DRAFT_READY
@@ -237,15 +254,14 @@ class SpeculativeReasoner:
                 )
                 if self._on_draft_ready:
                     self._on_draft_ready(self._draft)
-            else:
-                logger.debug("Speculative draft discarded (cancelled after %.1fs)", elapsed)
+        else:
+            logger.debug("Speculative draft discarded (cancelled after %.1fs)", elapsed)
 
     def reset(self) -> None:
         """Full reset."""
         self.cancel()
         with self._lock:
             self._draft = SpeculativeDraft()
-            self._cancel_event.clear()
 
     def __repr__(self) -> str:
         return (
