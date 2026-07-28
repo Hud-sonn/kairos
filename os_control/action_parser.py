@@ -178,6 +178,7 @@ class OSActionParser:
                 base["error"] = f"Command '{cmd}' returned failure"
         except Exception as exc:
             base["error"] = str(exc)
+            success = False
             logger.error("Pending OS action failed: %s %s — %s", cmd, args, exc)
 
         logger.info("Pending action executed: %s (granted=%s)", cmd, success)

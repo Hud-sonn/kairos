@@ -220,13 +220,13 @@ class InputController:
                 shift_keycode = self._keycode(_KEYSYM_MAP.get("Shift_L", 0))
 
                 if base_keycode and shift_keycode:
-                    self._fake_input(self._display, shift_keycode, 0)  # Shift down
+                    self._fake_input(self._display, self._X.KeyPress, shift_keycode)
                     self._display.sync()
-                    self._fake_input(self._display, base_keycode, 0)   # Char down
+                    self._fake_input(self._display, self._X.KeyPress, base_keycode)
                     self._display.sync()
-                    self._fake_input(self._display, base_keycode, 1)   # Char up
+                    self._fake_input(self._display, self._X.KeyRelease, base_keycode)
                     self._display.sync()
-                    self._fake_input(self._display, shift_keycode, 1)  # Shift up
+                    self._fake_input(self._display, self._X.KeyRelease, shift_keycode)
                     self._display.sync()
 
             elif char in _DIRECT_CHARS:
@@ -234,18 +234,18 @@ class InputController:
                 if keysym:
                     keycode = self._keycode(keysym)
                     if keycode:
-                        self._fake_input(self._display, keycode, 0)
+                        self._fake_input(self._display, self._X.KeyPress, keycode)
                         self._display.sync()
-                        self._fake_input(self._display, keycode, 1)
+                        self._fake_input(self._display, self._X.KeyRelease, keycode)
                         self._display.sync()
 
             elif char in _KEYSYM_MAP:
                 keysym = _KEYSYM_MAP[char]
                 keycode = self._keycode(keysym)
                 if keycode:
-                    self._fake_input(self._display, keycode, 0)
+                    self._fake_input(self._display, self._X.KeyPress, keycode)
                     self._display.sync()
-                    self._fake_input(self._display, keycode, 1)
+                    self._fake_input(self._display, self._X.KeyRelease, keycode)
                     self._display.sync()
 
             time.sleep(interval)
@@ -272,13 +272,13 @@ class InputController:
 
         # Press all
         for kc in keycodes:
-            self._fake_input(self._display, kc, 0)
+            self._fake_input(self._display, self._X.KeyPress, kc)
             self._display.sync()
             time.sleep(0.02)
 
         # Release in reverse
         for kc in reversed(keycodes):
-            self._fake_input(self._display, kc, 1)
+            self._fake_input(self._display, self._X.KeyRelease, kc)
             self._display.sync()
             time.sleep(0.02)
 

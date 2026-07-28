@@ -219,24 +219,24 @@ class KairosHTTPHandler(BaseHTTPRequestHandler):
         self.end_headers()
 
         # Send initial state
-        init_data = json.dumps(_state_proxy.get())
-        self._sse_send("state", init_data)
+        init_state = json.dumps(_state_proxy.get())
+        self._sse_raw(f"event: state\ndata: {init_state}\n\n")
 
-        # Register client
-        _broadcaster.register(self._sse_send)
+        # Register client — broadcaster calls with pre-formatted payload string
+        _broadcaster.register(self._sse_raw)
 
         try:
             # Keep connection open — client will reconnect on drop
             while True:
                 time.sleep(30)
-                self._sse_send("ping", {"time": time.time()})
+                self._sse_raw(f"event: ping\ndata: {json.dumps({'time': time.time()})}\n\n")
         except (BrokenPipeError, ConnectionResetError, OSError):
             pass
         finally:
-            _broadcaster.unregister(self._sse_send)
+            _broadcaster.unregister(self._sse_raw)
 
-    def _sse_send(self, event: str, data: str) -> None:
-        self.wfile.write(f"event: {event}\ndata: {data}\n\n".encode())
+    def _sse_raw(self, payload: str) -> None:
+        self.wfile.write(payload.encode())
         self.wfile.flush()
 
     # ── API GET ────────────────────────────────────────────────────────
