@@ -18,6 +18,7 @@ Usage:
 from __future__ import annotations
 
 import asyncio
+import concurrent.futures
 import io
 import logging
 import queue
@@ -284,7 +285,8 @@ class VoicePipeline:
             callback=self._audio_callback,
         )
         self._audio_stream.start()
-        logger.info("Microphone opened (sr=%d, frame=%d)", self.sample_rate, self.frame_size)
+        dev_name = sd.query_devices(self.input_device, 'input')['name'] if self.input_device is not None else sd.query_devices(sd.default.device[0])['name']
+        logger.info("Microphone opened: device=%s (sr=%d, frame=%d)", dev_name, self.sample_rate, self.frame_size)
 
     def _audio_callback(
         self,
@@ -314,6 +316,11 @@ class VoicePipeline:
         """Process pending audio frames through VAD and classifier."""
         frames = self._pop_audio_frames(max_frames=20)
         for frame in frames:
+            # Log audio level periodically for debugging
+            rms = float(np.sqrt(np.mean(frame**2)))
+            if rms > 0.001:
+                logger.debug("Audio level: %.6f", rms)
+
             # VAD
             vad_result = self.vad.process_frame(frame)
 
@@ -332,7 +339,11 @@ class VoicePipeline:
                 self._utt_buffer.append(frame)
             elif vad_result.state == SpeechState.SILENCE and self._utt_in_progress:
                 # Silence — keep buffering until classifier decides
-                self._utt_buffer.append(frame)
+                if len(self._utt_buffer) < 500:
+                    self._utt_buffer.append(frame)
+                else:
+                    # Buffer too large — discard new frames (avoid stale build-up)
+                    pass
             elif vad_result.state == SpeechState.IDLE:
                 # No speech — nothing to buffer
                 pass
@@ -565,6 +576,38 @@ class VoicePipeline:
 
         if self._on_state_change:
             self._on_state_change(self._state)
+
+    def chat_text(self, text: str, timeout_s: float = 60.0) -> str | None:
+        """Process a text input through the brain (bypassing voice).
+
+        Called by the UI when the user types a message. Updates state,
+        records to memory, and returns the response text.
+
+        Args:
+            text: User input text.
+            timeout_s: Max seconds to wait for brain response.
+
+        Returns:
+            Response text or None on failure/timeout.
+        """
+        logger.info("chat_text: %s", text[:200])
+        self._update_state(status=PipelineStatus.PROCESSING, transcript=text)
+        try:
+            with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
+                fut = pool.submit(self._call_brain, text)
+                response = fut.result(timeout=timeout_s)
+        except concurrent.futures.TimeoutError:
+            logger.error("chat_text: brain call timed out after %ss", timeout_s)
+            response = None
+        except Exception as exc:
+            logger.error("chat_text: brain call failed: %s", exc)
+            response = None
+
+        if response:
+            self._update_state(status=PipelineStatus.IDLE, response=response)
+        else:
+            self._update_state(status=PipelineStatus.IDLE, response="")
+        return response
 
     def __repr__(self) -> str:
         return f"VoicePipeline(status={self._state.status.value})"

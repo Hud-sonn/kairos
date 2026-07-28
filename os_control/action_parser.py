@@ -22,11 +22,11 @@ from __future__ import annotations
 
 import logging
 import re
-from typing import Any
+from typing import Any, Callable
 
 from os_control.input_control import InputController
 from os_control.window_manager import WindowManager
-from os_control.permissions import PermissionGate, ActionCategory
+from os_control.permissions import PermissionGate, ActionCategory, PermissionResult
 
 logger = logging.getLogger(__name__)
 
@@ -65,10 +65,18 @@ class OSActionParser:
         input_controller: InputController | None = None,
         window_manager: WindowManager | None = None,
         permission_gate: PermissionGate | None = None,
+        on_permission_request: Callable[[str, str, str], bool] | None = None,
     ) -> None:
+        """Args:
+            on_permission_request: Called with (command, category, context)
+                when an action needs user approval. Should return True if
+                permission was granted (blocking wait), False otherwise.
+                Signature: fn(cmd_name: str, category: str, context: str) -> bool
+        """
         self.input = input_controller or InputController()
         self.wm = window_manager or WindowManager()
         self.gate = permission_gate or PermissionGate()
+        self.on_permission_request = on_permission_request
 
     def parse_and_execute(
         self,
@@ -149,8 +157,25 @@ class OSActionParser:
         perm = self.gate.check(category, context=context)
         if not perm.allowed:
             base["error"] = perm.reason
+            base["category"] = category.value if hasattr(category, 'value') else str(category)
             logger.info("OS action blocked: %s (%s)", cmd, perm.reason)
-            return base
+
+            # If action needs confirmation, ask user via callback (blocks until response)
+            if self.on_permission_request and "requires confirmation" in (perm.reason or ""):
+                try:
+                    granted = self.on_permission_request(cmd, category, context)
+                except Exception as exc:
+                    logger.warning("Permission request callback failed: %s", exc)
+                    granted = False
+                if granted:
+                    # Re-check — gate should now allow it
+                    perm = self.gate.check(category, context=context)
+                    if perm.allowed:
+                        base["error"] = None
+                        base["allowed"] = True
+
+            if not base["allowed"]:
+                return base
 
         base["allowed"] = True
 

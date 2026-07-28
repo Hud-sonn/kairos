@@ -57,9 +57,9 @@ class SilenceTier:
 #   1.5-2.5s: nudge (light) — low confidence
 #   4-5s+:    check-in — unresolved
 _SILENCE_TIERS: list[SilenceTier] = [
-    SilenceTier("normal",       (0.0, 1.0),           0.0,                    "nothing"),
-    SilenceTier("nudge",        (1.0, 2.5),            Confidence.LOW,        "nudge"),
-    SilenceTier("endpoint",     (2.5, 4.0),            Confidence.MODERATE,   "nothing"),
+    SilenceTier("normal",       (0.0, 0.8),           0.0,                    "nothing"),
+    SilenceTier("nudge",        (0.8, 1.5),            Confidence.LOW,        "nudge"),
+    SilenceTier("endpoint",     (1.5, 4.0),            Confidence.LOW,        "nothing"),
     SilenceTier("checkin",      (4.0, float("inf")),   0.0,                    "checkin"),
 ]
 
@@ -82,7 +82,7 @@ class ClassifierResult:
 _DEFAULT_CONFIG = {
     "min_silence_ms": 250,
     "max_characters": 50,
-    "confidence_threshold": 0.7,
+    "confidence_threshold": 0.55,
     "punctuation_chars": {".", "!", "?", "\n"},
     "nudge_cooldown_s": 8.0,  # don't nudge again within this window
 }
@@ -236,8 +236,8 @@ class EndpointClassifier:
         """
         confidence = 0.0
 
-        # Silence duration factor (0..0.6)
-        silence_factor = min(silence_s / 3.0, 1.0) * 0.6
+        # Silence duration factor (0..0.7)
+        silence_factor = min(silence_s / 2.5, 1.0) * 0.7
         confidence += silence_factor
 
         # Punctuation factor (0..0.3)

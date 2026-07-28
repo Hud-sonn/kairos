@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kairos — OS Voice Assistant</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: { extend: {
+        colors: {
+          primary: "#e5c276", "primary-container": "#c4a35a",
+          secondary: "#e6c278", error: "#ffb4ab",
+          background: "#08070a", surface: "#141316",
+          "surface-container": "#211f23", "surface-bright": "#3a383c",
+          "on-surface": "#e6e1e6", "on-surface-variant": "#d0c5b4",
+          "on-background": "#e6e1e6", outline: "#999080",
+          "outline-variant": "#4d4639", bone: "#e8e0d5",
+        },
+        fontFamily: { display: ["Space Grotesk"], body: ["Space Grotesk"], mono: ["JetBrains Mono"] },
+      }}
+    };
+  </script>
+</head>
+<body class="bg-background text-on-surface font-body selection:bg-primary/30 overflow-hidden">
+
+  <!-- Ambient glow background -->
+  <div id="ambient-glow"></div>
+
+  <!-- ── Orb indicator (centered) ──────────────────────────────────────── -->
+  <div id="orb-section">
+    <div id="orb-container" class="orb-idle">
+      <div class="wave-container">
+        <div class="wave"></div>
+        <div class="wave"></div>
+        <div id="orb" class="glass-panel">
+          <span id="orb-dot"></span>
+        </div>
+      </div>
+      <div id="orb-label">Idle</div>
+      <div id="orb-status-detail"></div>
+    </div>
+  </div>
+
+  <!-- ── Bottom control dock ──────────────────────────────────────────── -->
+  <nav id="bottom-dock">
+    <button id="dock-listen" class="dock-btn">
+      <span class="material-symbols-outlined">mic</span>
+      <span class="dock-label">Listen</span>
+    </button>
+    <button id="dock-control" class="dock-btn primary">
+      <span class="material-symbols-outlined">keyboard_command_key</span>
+      <span class="dock-label">Control</span>
+    </button>
+    <button id="dock-dashboard" class="dock-btn">
+      <span class="material-symbols-outlined">dashboard</span>
+      <span class="dock-label">Dashboard</span>
+    </button>
+  </nav>
+
+  <!-- ── Dashboard panel ──────────────────────────────────────────────── -->
+  <aside id="dashboard">
+    <div id="dashboard-header">
+      <div class="flex items-center gap-sm">
+        <span class="material-symbols-outlined text-primary">blur_on</span>
+        <h2 class="font-headline text-headline-md text-primary">Kairos</h2>
+      </div>
+      <div class="flex items-center gap-xs">
+        <button id="dashboard-new-chat" class="icon-btn" title="New Chat">
+          <span class="material-symbols-outlined">add_comment</span>
+        </button>
+        <button id="dashboard-close" class="icon-btn">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="dashboard-tabs">
+      <button class="dashboard-tab active" data-pane="pane-conversation">
+        <span class="material-symbols-outlined">chat</span>
+        <span>Chat</span>
+      </button>
+      <button class="dashboard-tab" data-pane="pane-transcript">
+        <span class="material-symbols-outlined">graphic_eq</span>
+        <span>Speech</span>
+      </button>
+      <button class="dashboard-tab" data-pane="pane-settings">
+        <span class="material-symbols-outlined">settings</span>
+        <span>Settings</span>
+      </button>
+      <button class="dashboard-tab" data-pane="pane-actionlog">
+        <span class="material-symbols-outlined">terminal</span>
+        <span>Actions</span>
+      </button>
+      <button class="dashboard-tab" data-pane="pane-memory">
+        <span class="material-symbols-outlined">database</span>
+        <span>Memory</span>
+      </button>
+      <button class="dashboard-tab" data-pane="pane-logs">
+        <span class="material-symbols-outlined">bug_report</span>
+        <span>Logs</span>
+      </button>
+    </div>
+
+    <!-- Permission banner (inside dashboard, above content) -->
+    <div id="perm-banner">
+      <div class="perm-info">
+        <div class="perm-cmd">ACTION</div>
+        <div class="perm-ctx">Context</div>
+      </div>
+      <div class="perm-actions">
+        <button id="perm-allow" class="perm-btn allow">Allow</button>
+        <button id="perm-deny" class="perm-btn deny">Deny</button>
+        <button id="perm-always" class="perm-btn always">Always</button>
+      </div>
+    </div>
+
+    <div id="dashboard-content">
+      <div id="pane-conversation" class="dashboard-pane active">
+        <div id="conversation-messages"></div>
+        <div id="chat-input-bar">
+          <input id="chat-input" type="text" placeholder="Type a message..." autocomplete="off">
+          <button id="chat-send" class="send-btn">
+            <span class="material-symbols-outlined">send</span>
+          </button>
+        </div>
+      </div>
+      <div id="pane-transcript" class="dashboard-pane"></div>
+      <div id="pane-settings" class="dashboard-pane"></div>
+      <div id="pane-actionlog" class="dashboard-pane"></div>
+      <div id="pane-memory" class="dashboard-pane"></div>
+      <div id="pane-logs" class="dashboard-pane"></div>
+    </div>
+  </aside>
+
+  <!-- ── Toast container ──────────────────────────────────────────────── -->
+  <div id="toast-container"></div>
+
+  <!-- ── Onboarding overlay ─────────────────────────────────────────── -->
+  <div id="onboarding-overlay">
+    <div class="onboarding-card glass-panel-strong">
+      <div class="flex items-center gap-sm mb-lg">
+        <span class="material-symbols-outlined text-primary text-[32px]">blur_on</span>
+        <h1 class="text-headline-md font-display text-primary">Kairos</h1>
+      </div>
+      <p class="text-body-sm text-on-surface-variant mb-lg">OS-Level Voice Assistant</p>
+
+      <div id="onboarding-step-1" class="onboarding-step active">
+        <h3 class="text-label-md font-mono text-primary mb-sm">Welcome</h3>
+        <p class="text-body-sm text-on-surface-variant mb-md">Kairos is your always-listening OS voice assistant. It lives at the edge of your screen, ready when you need it.</p>
+        <p class="text-body-sm text-on-surface-variant">Control windows, type, click, search, and get answers hands-free.</p>
+      </div>
+
+      <div id="onboarding-step-2" class="onboarding-step">
+        <h3 class="text-label-md font-mono text-primary mb-sm">API Key</h3>
+        <p class="text-body-sm text-on-surface-variant mb-md">Enter your Groq API key for speech-to-text and reasoning.</p>
+        <input id="onboarding-api-key" class="onboarding-input" type="password" placeholder="gsk_..." autocomplete="off">
+      </div>
+
+      <div id="onboarding-step-3" class="onboarding-step">
+        <h3 class="text-label-md font-mono text-primary mb-sm">Ready</h3>
+        <p class="text-body-sm text-on-surface-variant mb-md">Kairos is configured.</p>
+        <ul class="space-y-sm text-body-sm text-on-surface-variant">
+          <li>🎤 Say <strong class="text-primary">"Kairos"</strong> to wake</li>
+          <li>🖱️ Ask to <strong class="text-primary">click, type, scroll</strong></li>
+          <li>📋 <strong class="text-primary">Ctrl+K</strong> to open dashboard</li>
+          <li>🔊 Speak to <strong class="text-primary">interrupt</strong></li>
+        </ul>
+      </div>
+
+      <div class="onboarding-nav">
+        <button id="onboarding-prev" class="onboarding-btn secondary" style="display:none">Back</button>
+        <button id="onboarding-next" class="onboarding-btn">Next</button>
+        <button id="onboarding-done" class="onboarding-btn" style="display:none">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -134,12 +134,7 @@ class VAD:
         """Reset Silero's internal context state."""
         if self._ort_session is None:
             return
-        # Silero context: 2D list of shape (2, 1, 64) or similar
-        # We use zeros as initial state
-        self._hc = [
-            np.zeros((1, 1, 64), dtype=np.float32),
-            np.zeros((1, 1, 64), dtype=np.float32),
-        ]
+        self._hc = np.zeros((2, 1, 128), dtype=np.float32)
 
     @staticmethod
     def _download_model(dest: Path) -> None:
@@ -178,7 +173,8 @@ class VAD:
             "sr": np.array(self.sample_rate, dtype=np.int64),
             "state": self._hc,
         }
-        out, self._hc = self._ort_session.run(None, ort_inputs)
+        out, state_n = self._ort_session.run(None, ort_inputs)
+        self._hc = state_n
         speech_prob = float(out[0][0])
 
         # Apply threshold

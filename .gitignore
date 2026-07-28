@@ -53,3 +53,6 @@ venv/
 
 # Runtime permission state (auto-created by PermissionGate)
 os_control/permissions.yaml
+
+# Environment variables (API keys)
+.env
