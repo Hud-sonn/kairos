@@ -14,8 +14,10 @@ Supported commands:
   [CLOSE]               — close active window
   [WINSIZE w h]         — resize active window
 
-The parser extracts these, gates each through PermissionGate, executes
-them via InputController/WindowManager, and returns cleaned text.
+Permission-requiring actions are deferred (non-blocking). The caller
+receives the response text immediately with a note about pending actions.
+Deferred actions can be executed later via dispatch_pending() once the
+user grants permission.
 """
 
 from __future__ import annotations
@@ -54,10 +56,16 @@ _CMD_CATEGORY: dict[str, ActionCategory] = {
 class OSActionParser:
     """Parses brain responses for OS commands, gates through permissions, executes.
 
+    Permission-requiring actions are deferred rather than blocking — the caller
+    gets the response text immediately. Use dispatch_pending() to run deferred
+    commands after the user grants permission.
+
     Usage:
         parser = OSActionParser(input_controller, window_manager, permission_gate)
         clean_text, results = parser.parse_and_execute(brain_response, context=...)
-        speak(clean_text)
+        # results includes 'pending' entries for deferred commands
+        # later, once user grants permission:
+        result = parser.dispatch_pending(category)
     """
 
     def __init__(
@@ -65,25 +73,27 @@ class OSActionParser:
         input_controller: InputController | None = None,
         window_manager: WindowManager | None = None,
         permission_gate: PermissionGate | None = None,
-        on_permission_request: Callable[[str, str, str], bool] | None = None,
+        on_permission_needed: Callable[[str, str, str], None] | None = None,
     ) -> None:
         """Args:
-            on_permission_request: Called with (command, category, context)
-                when an action needs user approval. Should return True if
-                permission was granted (blocking wait), False otherwise.
-                Signature: fn(cmd_name: str, category: str, context: str) -> bool
+            on_permission_needed: Called with (command, category, context)
+                when an action needs user approval. Should NOT block.
+                Signature: fn(cmd_name: str, category: str, context: str) -> None
         """
         self.input = input_controller or InputController()
         self.wm = window_manager or WindowManager()
         self.gate = permission_gate or PermissionGate()
-        self.on_permission_request = on_permission_request
+        self.on_permission_needed = on_permission_needed
+
+        # Deferred commands awaiting user permission
+        self._pending_actions: list[dict[str, Any]] = []
 
     def parse_and_execute(
         self,
         text: str,
         context: str = "",
     ) -> tuple[str, list[dict[str, Any]]]:
-        """Parse text for OS commands, execute them, return clean text.
+        """Parse text for OS commands, execute safe ones, defer pending ones.
 
         Args:
             text: Brain response text that may contain [COMMAND ...] markers.
@@ -94,11 +104,12 @@ class OSActionParser:
             Tuple of (clean_text, results).
             clean_text: Original text with command markers removed.
             results: List of dicts with keys:
-                command, args, allowed, success, error
+                command, args, allowed, success, error, pending (bool)
         """
         results: list[dict[str, Any]] = []
         clean_parts: list[str] = []
         last_end = 0
+        pending_count = 0
 
         for match in _CMD_RE.finditer(text):
             start, end = match.start(), match.end()
@@ -114,18 +125,71 @@ class OSActionParser:
             result = self._execute_command(cmd_name, args_str, context)
             results.append(result)
 
-            # If command was executed, note it in the cleaned text
-            if result["success"]:
+            if result.get("pending"):
+                pending_count += 1
+                clean_parts.append(f"(needs permission: {cmd_name})")
+            elif result["success"]:
                 clean_parts.append(f"(executed: {cmd_name})")
             elif not result["allowed"]:
-                clean_parts.append(f"(blocked: {cmd_name} needs permission)")
+                clean_parts.append(f"(blocked: {cmd_name})")
 
         # Remaining text after last command
         if last_end < len(text):
             clean_parts.append(text[last_end:])
 
         clean_text = "".join(clean_parts).strip()
+
+        if pending_count:
+            logger.info("parse_and_execute: %d action(s) deferred for permission", pending_count)
+
         return clean_text, results
+
+    # ── Pending action dispatch ─────────────────────────────────────────
+
+    def dispatch_pending(self, category: str) -> dict[str, Any] | None:
+        """Execute the first pending action matching *category*.
+
+        Called after the user grants permission for *category*.
+        Returns the result dict, or None if no matching pending action found.
+        """
+        idx = next(
+            (i for i, a in enumerate(self._pending_actions) if a.get("category") == category),
+            None,
+        )
+        if idx is None:
+            return None
+
+        pending = self._pending_actions.pop(idx)
+        cmd, args, ctx = pending["command"], pending["args"], pending.get("context", "")
+
+        base: dict[str, Any] = {
+            "command": cmd,
+            "args": args,
+            "allowed": True,
+            "success": False,
+            "error": None,
+            "pending": False,
+        }
+
+        try:
+            success = self._dispatch(cmd, args)
+            base["success"] = success
+            if not success:
+                base["error"] = f"Command '{cmd}' returned failure"
+        except Exception as exc:
+            base["error"] = str(exc)
+            logger.error("Pending OS action failed: %s %s — %s", cmd, args, exc)
+
+        logger.info("Pending action executed: %s (granted=%s)", cmd, success)
+        return base
+
+    @property
+    def pending_actions(self) -> list[dict[str, Any]]:
+        return list(self._pending_actions)
+
+    @property
+    def has_pending(self) -> bool:
+        return len(self._pending_actions) > 0
 
     # ── Command execution ──────────────────────────────────────────────
 
@@ -135,10 +199,8 @@ class OSActionParser:
         args: str,
         context: str,
     ) -> dict[str, Any]:
-        """Execute a single command with permission check.
-
-        Returns:
-            dict with keys: command, args, allowed, success, error
+        """Check permission for a single command. If it needs confirmation,
+        defer it instead of blocking. Safe actions execute immediately.
         """
         base: dict[str, Any] = {
             "command": cmd,
@@ -146,6 +208,7 @@ class OSActionParser:
             "allowed": False,
             "success": False,
             "error": None,
+            "pending": False,
         }
 
         category = _CMD_CATEGORY.get(cmd)
@@ -153,29 +216,31 @@ class OSActionParser:
             base["error"] = f"Unknown command: {cmd}"
             return base
 
-        # Permission check
         perm = self.gate.check(category, context=context)
         if not perm.allowed:
             base["error"] = perm.reason
             base["category"] = category.value if hasattr(category, 'value') else str(category)
             logger.info("OS action blocked: %s (%s)", cmd, perm.reason)
 
-            # If action needs confirmation, ask user via callback (blocks until response)
-            if self.on_permission_request and "requires confirmation" in (perm.reason or ""):
-                try:
-                    granted = self.on_permission_request(cmd, category, context)
-                except Exception as exc:
-                    logger.warning("Permission request callback failed: %s", exc)
-                    granted = False
-                if granted:
-                    # Re-check — gate should now allow it
-                    perm = self.gate.check(category, context=context)
-                    if perm.allowed:
-                        base["error"] = None
-                        base["allowed"] = True
-
-            if not base["allowed"]:
+            # Defer instead of blocking
+            if "requires confirmation" in (perm.reason or ""):
+                base["pending"] = True
+                base["allowed"] = False
+                self._pending_actions.append({
+                    "command": cmd,
+                    "args": args,
+                    "category": category.value if hasattr(category, 'value') else str(category),
+                    "context": context,
+                })
+                # Notify listener (non-blocking)
+                if self.on_permission_needed:
+                    try:
+                        self.on_permission_needed(cmd, category, context)
+                    except Exception as exc:
+                        logger.warning("Permission notification failed: %s", exc)
                 return base
+
+            return base
 
         base["allowed"] = True
 
@@ -295,6 +360,5 @@ def clean_os_commands(text: str) -> str:
     Useful for testing or when you just want to see the clean text.
     """
     result = _CMD_RE.sub("", text)
-    # Collapse multiple spaces left by removed commands
     import re as _re
     return _re.sub(r" +", " ", result).strip()

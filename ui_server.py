@@ -340,13 +340,8 @@ class KairosHTTPHandler(BaseHTTPRequestHandler):
             action = data.get("action", "")
             decision = data.get("decision", "")
             if action and decision:
-                _permission_handler(action, decision)
-                # Resolve pending permission if any
-                with _pending_lock:
-                    if _pending_perm and _pending_perm.category == action:
-                        _pending_perm.granted = decision in ("allow", "always_allow")
-                        _pending_perm.event.set()
-                self._send_json({"ok": True})
+                result = _permission_handler(action, decision)
+                self._send_json(result or {"ok": True})
             else:
                 self._send_json({"error": "Missing action or decision"}, 400)
 
@@ -409,61 +404,18 @@ _pipeline_stop_handler: Callable[[], Any] | None = None
 _pipeline_instance: Any = None  # Reference to the VoicePipeline for direct access
 
 
-# ─── Blocking permission request ──────────────────────────────────────────
+# ─── Non-blocking permission request ─────────────────────────────────────
 
-class PendingPermission:
-    """A permission request waiting for user response."""
-    def __init__(self, command: str, category: str, context: str):
-        self.command = command
-        self.category = category
-        self.context = context
-        self.event = threading.Event()
-        self.granted = False
-        self.timestamp = time.time()
-
-_pending_perm: PendingPermission | None = None
-_pending_lock = threading.Lock()
-
-
-def request_permission_blocking(cmd: str, category: Any, context: str, timeout: float = 60.0) -> bool:
-    """Broadcast a permission request and block until user responds.
-
-    Args:
-        cmd: Command name (e.g. "FOCUS").
-        category: ActionCategory enum value.
-        context: Description of what the action is for.
-        timeout: Max seconds to wait.
-
-    Returns:
-        True if user granted permission, False otherwise.
-    """
-    global _pending_perm
+def broadcast_permission_request(cmd: str, category: Any, context: str) -> None:
+    """Broadcast a permission request via SSE (non-blocking)."""
     cat_str = category.value if hasattr(category, 'value') else str(category)
-
-    perm = PendingPermission(cmd, cat_str, context)
-    with _pending_lock:
-        _pending_perm = perm
-
     _broadcaster.broadcast("permission_request", {
         "command": cmd,
         "category": cat_str,
         "context": context[:300] if context else "",
         "timestamp": time.strftime("%H:%M:%S"),
     })
-    logger.info("Permission requested: %s (%s) — waiting for user...", cmd, cat_str)
-
-    waited = perm.event.wait(timeout=timeout)
-    result = perm.granted if waited else False
-
-    with _pending_lock:
-        if _pending_perm is perm:
-            _pending_perm = None
-
-    if waited:
-        logger.info("Permission %s: %s (%s)", "granted" if result else "denied", cmd, cat_str)
-    else:
-        logger.info("Permission timed out: %s (%s)", cmd, cat_str)
-    return result
+    logger.info("Permission requested: %s (%s)", cmd, cat_str)
 
 
 def _load_env_file() -> None:
@@ -603,9 +555,17 @@ def _wire_pipeline(pipeline) -> None:
         def action_aware_parse(text, context=""):
             clean, results = original_parse(text, context)
             for r in results:
+                if r.get("pending"):
+                    status = "pending"
+                elif r.get("success"):
+                    status = "ok"
+                elif not r.get("allowed"):
+                    status = "blocked"
+                else:
+                    status = "fail"
                 _broadcaster.broadcast("action", {
                     "command": r.get("command", ""),
-                    "status": "ok" if r.get("success") else ("blocked" if not r.get("allowed") else "fail"),
+                    "status": status,
                     "detail": r.get("error", "") or r.get("args", ""),
                     "timestamp": time.strftime("%H:%M:%S"),
                 })
@@ -613,8 +573,8 @@ def _wire_pipeline(pipeline) -> None:
 
         pipeline._os_action_parser.parse_and_execute = action_aware_parse
 
-        # Set permission request callback → blocking wait for user
-        pipeline._os_action_parser.on_permission_request = request_permission_blocking
+        # Set permission request callback → non-blocking SSE broadcast
+        pipeline._os_action_parser.on_permission_needed = broadcast_permission_request
 
     # Global permission handler
     global _permission_handler
@@ -635,13 +595,14 @@ def _wire_pipeline(pipeline) -> None:
 
 
 def _make_permission_handler(pipeline):
-    def handler(action: str, decision: str) -> None:
+    def handler(action: str, decision: str) -> dict[str, Any]:
         from os_control.permissions import ActionCategory
-        gate = pipeline._os_action_parser.gate if hasattr(
+        parser = pipeline._os_action_parser if hasattr(
             pipeline, '_os_action_parser'
         ) else None
-        if gate is None:
-            return
+        if parser is None:
+            return {"ok": False, "error": "No action parser"}
+        gate = parser.gate
         try:
             cat = ActionCategory(action)
         except ValueError:
@@ -652,6 +613,18 @@ def _make_permission_handler(pipeline):
             gate.always_allow(cat)
         elif decision == "always_deny":
             gate.always_deny(cat)
+
+        # Dispatch any pending action for this category
+        result = parser.dispatch_pending(action)
+        if result:
+            _broadcaster.broadcast("action", {
+                "command": result.get("command", ""),
+                "status": "ok" if result.get("success") else "fail",
+                "detail": result.get("error", "") or result.get("args", ""),
+                "timestamp": time.strftime("%H:%M:%S"),
+            })
+            return {"ok": True, "action_result": result}
+        return {"ok": True}
     return handler
 
 
