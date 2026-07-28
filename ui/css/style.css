@@ -164,6 +164,29 @@ html.dark { color-scheme: dark; }
 .orb-speaking #orb-label { color: var(--bone); opacity: 0.8; }
 .orb-error #orb-label { color: var(--error); opacity: 0.9; }
 
+.orb-permission #ambient-glow {
+  opacity: 1;
+  background: radial-gradient(ellipse 80% 50% at 50% 30%, rgba(230, 194, 120, 0.3) 0%, transparent 70%);
+}
+.orb-permission #orb {
+  border-color: rgba(230, 194, 120, 0.35);
+  box-shadow: 0 0 40px rgba(230, 194, 120, 0.2), 0 0 80px rgba(230, 194, 120, 0.1);
+  animation: orb-permission-pulse 1.2s ease-in-out infinite;
+}
+.orb-permission #orb-dot {
+  width: 32px; height: 32px;
+  background: var(--secondary);
+  box-shadow: 0 0 25px rgba(230, 194, 120, 0.3);
+  opacity: 1;
+  clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
+  animation: orb-breathe 1.2s ease-in-out infinite;
+}
+.orb-permission #orb-label { color: var(--secondary); opacity: 1; }
+@keyframes orb-permission-pulse {
+  0%, 100% { box-shadow: 0 0 30px rgba(230, 194, 120, 0.15); }
+  50%      { box-shadow: 0 0 50px rgba(230, 194, 120, 0.35), 0 0 80px rgba(230, 194, 120, 0.15); }
+}
+
 #orb-status-detail {
   font-family: var(--font-body);
   font-size: 0.75rem;
@@ -386,6 +409,11 @@ html.dark { color-scheme: dark; }
 #perm-banner .perm-ctx {
   font-size: 0.72rem;
   color: var(--on-surface-variant);
+}
+#perm-banner .perm-count {
+  font-size: 0.65rem;
+  color: var(--secondary);
+  font-family: var(--font-mono);
 }
 #perm-banner .perm-actions {
   display: flex;

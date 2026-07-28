@@ -4,6 +4,7 @@ const STATE = {
   detail: '',
   dashboardOpen: false,
   micActive: false,
+  pendingPermissionCount: 0,
 };
 
 // ─── DOM refs ──────────────────────────────────────────────────────────
@@ -37,13 +38,14 @@ const permBanner = $('#perm-banner');
 const onboarding = $('#onboarding-overlay');
 
 // ─── Orb state management ──────────────────────────────────────────────
-const ORB_CLASSES = ['orb-idle', 'orb-listening', 'orb-processing', 'orb-speaking', 'orb-error'];
+const ORB_CLASSES = ['orb-idle', 'orb-listening', 'orb-processing', 'orb-speaking', 'orb-error', 'orb-permission'];
 const STATE_LABELS = {
   idle: 'Idle',
   listening: 'Listening',
   processing: 'Processing',
   speaking: 'Speaking',
   error: 'Error',
+  permission: 'Needs Permission',
 };
 const STATE_CLASS = {
   idle: 'orb-idle',
@@ -51,6 +53,7 @@ const STATE_CLASS = {
   processing: 'orb-processing',
   speaking: 'orb-speaking',
   error: 'orb-error',
+  permission: 'orb-permission',
 };
 
 function setOrbState(state, detail) {
@@ -86,34 +89,60 @@ function clearConversation() {
   messagesContainer.innerHTML = '';
 }
 
-// ─── Permission banner ─────────────────────────────────────────────────
-let pendingPermission = null;
+// ─── Permission banner (supports queue) ────────────────────────────────
+let permissionQueue = [];
+let permissionVisible = false;
 
 function showPermissionBanner(data) {
-  pendingPermission = data;
+  permissionQueue.push(data);
+  STATE.pendingPermissionCount = permissionQueue.length;
+  if (!permissionVisible) {
+    showNextPermission();
+  }
+}
+
+function showNextPermission() {
+  if (permissionQueue.length === 0) {
+    permBanner.classList.remove('show');
+    permissionVisible = false;
+    return;
+  }
+  permissionVisible = true;
+  const data = permissionQueue[0];
   const cmdEl = permBanner.querySelector('.perm-cmd');
   const ctxEl = permBanner.querySelector('.perm-ctx');
+  const countEl = permBanner.querySelector('.perm-count');
   if (cmdEl) cmdEl.textContent = `${data.command} (${data.category})`;
   if (ctxEl) ctxEl.textContent = data.context || '';
+  if (countEl) countEl.textContent = permissionQueue.length > 1 ? `+${permissionQueue.length - 1} more` : '';
   permBanner.classList.add('show');
   // Auto-open dashboard if closed
   if (!STATE.dashboardOpen) toggleDashboard(true);
 }
 
-function hidePermissionBanner() {
-  permBanner.classList.remove('show');
-  pendingPermission = null;
+function resolveCurrentPermission() {
+  if (permissionQueue.length > 0) {
+    permissionQueue.shift();
+  }
+  STATE.pendingPermissionCount = permissionQueue.length;
+  if (permissionQueue.length > 0) {
+    showNextPermission();
+  } else {
+    permBanner.classList.remove('show');
+    permissionVisible = false;
+  }
 }
 
 function sendPermissionDecision(decision) {
-  if (!pendingPermission) return;
-  const data = { action: pendingPermission.category, decision };
+  const current = permissionQueue[0];
+  if (!current) return;
+  const data = { action: current.category, decision };
   fetch('/api/permission', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data),
   }).catch((err) => showToast('Failed to send permission: ' + err.message, 'error'));
-  hidePermissionBanner();
+  resolveCurrentPermission();
 }
 
 // ─── Dashboard ─────────────────────────────────────────────────────────
@@ -225,7 +254,9 @@ function connectSSE() {
       const d = JSON.parse(e.data);
       const raw = d.status || '';
       const mapped = { idle: 'idle', listening: 'listening', processing: 'processing', speaking: 'speaking', error: 'error' };
-      setOrbState(mapped[raw] || 'idle', d.transcript || '');
+      // Override with permission state if permissions are pending
+      const effectiveState = STATE.pendingPermissionCount > 0 && mapped[raw] === 'idle' ? 'permission' : mapped[raw];
+      setOrbState(effectiveState || 'idle', d.transcript || '');
     } catch (_) {}
   });
 
@@ -239,7 +270,9 @@ function connectSSE() {
   evtSource.addEventListener('permission_request', (e) => {
     try {
       const d = JSON.parse(e.data);
+      STATE.pendingPermissionCount++;
       showPermissionBanner(d);
+      setOrbState('permission', `Waiting: ${d.command}`);
     } catch (_) {}
   });
 
@@ -249,10 +282,18 @@ function connectSSE() {
       const p = panes.actionlog;
       if (p) {
         const el = document.createElement('div');
-        el.className = 'action-line';
+        el.className = `action-line ${d.status === 'pending' ? 'action-pending' : d.status === 'ok' ? 'action-ok' : ''}`;
         el.textContent = `[${d.timestamp || ''}] ${d.command || d.action || ''} — ${d.status || ''}`;
         p.appendChild(el);
         p.scrollTop = p.scrollHeight;
+      }
+      // Decrement pending count when a pending action resolves
+      if (d.status === 'ok' || d.status === 'fail') {
+        STATE.pendingPermissionCount = Math.max(0, STATE.pendingPermissionCount - 1);
+        if (STATE.pendingPermissionCount === 0) {
+          // Reset to idle — the next state event will pick it up
+          setOrbState('idle', '');
+        }
       }
     } catch (_) {}
   });
@@ -330,6 +371,7 @@ function init() {
   $('#perm-allow')?.addEventListener('click', () => sendPermissionDecision('allow'));
   $('#perm-deny')?.addEventListener('click', () => sendPermissionDecision('deny'));
   $('#perm-always')?.addEventListener('click', () => sendPermissionDecision('always_allow'));
+  $('#perm-always-deny')?.addEventListener('click', () => sendPermissionDecision('always_deny'));
 
   // Keyboard shortcuts
   document.addEventListener('keydown', (e) => {
